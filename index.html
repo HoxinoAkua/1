@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>“双师双能型”教师认定 - 人事管理系统</title>
+<style>
+/* =====================================================================
+ * 双师双能型教师认定 · JeecgBoot 列表页风格
+ * ===================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --error: #ff4d4f;
+  --text: #1f1f1f;
+  --text-2: #595959;
+  --text-3: #8c8c8c;
+  --border: #d9d9d9;
+  --border-light: #f0f0f0;
+  --bg: #f5f5f5;
+  --side-bg: #001529;
+  --radius: 2px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", Arial, sans-serif;
+  font-size: 14px; color: var(--text); background: var(--bg); line-height: 1.5715;
+  -webkit-font-smoothing: antialiased;
+}
+.small { font-size: 12.5px; }
+.muted { color: var(--text-3); }
+.link { color: var(--primary); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.link:hover { text-decoration: underline; }
+
+/* ================= 布局 ================= */
+.layout { display: flex; height: 100vh; overflow: hidden; }
+
+/* 侧边栏 */
+.sider {
+  width: 210px; flex: 0 0 210px; background: var(--side-bg);
+  display: flex; flex-direction: column; color: rgba(255,255,255,.72);
+}
+.sider-logo {
+  height: 58px; flex: 0 0 58px; display: flex; align-items: center; gap: 9px;
+  padding: 0 18px; border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.sider-logo .mark {
+  width: 26px; height: 26px; border-radius: 5px; background: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+.logo-text { font-size: 15px; font-weight: 600; color: #fff; }
+.sider-menu { flex: 1; padding: 8px 0; }
+.menu-item {
+  display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px;
+  cursor: pointer; font-size: 14px; transition: all .2s; color: rgba(255,255,255,.72);
+}
+.menu-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.menu-item.active { background: var(--primary); color: #fff; }
+/* 纯展示项：不可点击 */
+.menu-item.static { cursor: default; }
+.menu-item.static:hover { background: var(--primary); color: #fff; }
+.menu-item .ico { width: 16px; text-align: center; }
+
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* 顶栏 */
+.topbar {
+  height: 56px; flex: 0 0 56px; background: var(--primary); color: #fff;
+  display: flex; align-items: center; padding: 0 20px;
+}
+.tb-left { display: flex; align-items: center; gap: 14px; }
+.tb-menu { font-size: 18px; opacity: .9; }
+.tb-title { font-size: 15px; }
+.tb-right { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+.tb-avatar {
+  width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.24);
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.tb-user { font-size: 14px; }
+
+/* 消息铃铛 */
+.bell-wrap {
+  position: relative; width: 32px; height: 32px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; border-radius: 4px; transition: background .2s;
+}
+.bell-wrap:hover { background: rgba(255,255,255,.18); }
+.bell { font-size: 16px; line-height: 1; }
+.bell-badge {
+  position: absolute; top: 1px; right: 1px; min-width: 15px; height: 15px;
+  background: var(--error); color: #fff; border-radius: 8px; font-size: 10px;
+  line-height: 15px; text-align: center; padding: 0 4px; font-weight: 600;
+  border: 1px solid var(--primary);
+}
+.bell-tip {
+  position: absolute; top: 40px; right: -40px; background: #fff; color: var(--text);
+  font-size: 12.5px; line-height: 1.7; padding: 8px 12px; border-radius: 4px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.18); white-space: nowrap; opacity: 0;
+  pointer-events: none; transition: opacity .18s; z-index: 60;
+  border: 1px solid var(--border-light); max-width: 320px; white-space: normal;
+  text-align: left; min-width: 150px;
+}
+.bell-wrap:hover .bell-tip { opacity: 1; }
+.bell-tip::before {
+  content: ''; position: absolute; top: -5px; right: 46px; width: 9px; height: 9px;
+  background: #fff; transform: rotate(45deg); border-left: 1px solid var(--border-light);
+  border-top: 1px solid var(--border-light);
+}
+
+/* 用户下拉 */
+.user-wrap { position: relative; }
+.user-btn {
+  display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 4px 8px;
+  border-radius: 4px; transition: background .2s;
+}
+.user-btn:hover { background: rgba(255,255,255,.18); }
+.caret { font-size: 10px; opacity: .85; }
+.user-menu {
+  position: absolute; top: 46px; right: 0; min-width: 140px; background: #fff;
+  border-radius: 4px; box-shadow: 0 3px 12px rgba(0,0,0,.18); padding: 4px 0;
+  display: none; z-index: 60; border: 1px solid var(--border-light);
+}
+.user-menu.show { display: block; }
+.um-item {
+  padding: 9px 16px; font-size: 13.5px; color: var(--text); cursor: pointer;
+  white-space: nowrap;
+}
+.um-item:hover { background: #e6f4ff; color: var(--primary); }
+.um-label {
+  padding: 6px 16px 4px; font-size: 12px; color: var(--text-3);
+  user-select: none;
+}
+.um-switch.on { color: var(--primary); font-weight: 600; }
+.user-menu { min-width: 168px; }
+
+/* 页签栏 */
+.tabsbar {
+  height: 40px; flex: 0 0 40px; background: #fff; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: stretch; padding: 0 16px; gap: 2px;
+}
+.tab {
+  display: flex; align-items: center; padding: 0 16px; font-size: 13.5px;
+  color: var(--text-2); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .2s;
+}
+.tab:hover { color: var(--primary); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+.content { flex: 1; overflow-y: auto; padding: 16px 20px 40px; background: var(--bg); }
+
+/* ================= 查询区 ================= */
+.query-area {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 16px 18px; background: #fff; border-radius: var(--radius);
+  margin-bottom: 12px; border: 1px solid var(--border-light);
+}
+.q-item { display: flex; align-items: center; gap: 8px; }
+.q-item label { font-size: 13.5px; color: var(--text-2); white-space: nowrap; }
+.q-item .ipt { width: 230px; }
+
+/* ================= 工具栏 ================= */
+.toolbar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.toolbar .btn { min-width: 92px; }
+
+/* 选中提示 */
+.sel-tip {
+  display: flex; align-items: center; gap: 8px; padding: 9px 14px;
+  background: #e6f4ff; border: 1px solid #bae0ff; border-radius: var(--radius);
+  font-size: 13.5px; color: var(--text-2); margin-bottom: 12px;
+}
+.sel-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+  display: inline-block; flex: 0 0 8px;
+}
+.sel-dot.gray { background: #bfbfbf; }
+
+/* ================= 表格 ================= */
+.panel { background: #fff; border-radius: var(--radius); border: 1px solid var(--border-light); }
+.panel-head {
+  padding: 13px 18px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.panel-title { font-size: 15px; font-weight: 600; position: relative; padding-left: 10px; }
+.panel-title::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 15px; background: var(--primary); border-radius: 2px;
+}
+.panel-body { padding: 18px; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th {
+  background: #fafafa; font-weight: 600; padding: 12px 10px; text-align: left;
+  border-bottom: 1px solid var(--border-light); white-space: nowrap; color: var(--text);
+}
+.tbl td { padding: 12px 10px; border-bottom: 1px solid var(--border-light); }
+.tbl th.c, .tbl td.c { text-align: center; }
+.tbl tbody tr:hover { background: #fafafa; }
+.tbl tbody tr.selected { background: #e6f4ff; }
+.tbl input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary); }
+.btn-selall {
+  display: inline-block; padding: 1px 9px; font-size: 12px; line-height: 18px;
+  border: 1px solid var(--primary); color: var(--primary); border-radius: var(--radius);
+  cursor: pointer; white-space: nowrap; font-weight: 400; user-select: none;
+  transition: all .2s; background: #fff;
+}
+.btn-selall:hover { background: var(--primary); color: #fff; }
+.small.danger { color: var(--error); }
+
+/* 操作列：多个链接横向排列 */
+.tbl td.op-cell { white-space: nowrap; }
+.tbl td.op-cell .link + .link { margin-left: 12px; }
+
+/* 业绩条件按钮条 */
+.ex-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 14px; padding: 12px 14px; background: #fafafa;
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+}
+.ex-bar-label { font-size: 13px; color: var(--text-2); }
+.ex-bar-picked { font-size: 13px; color: var(--primary); margin-left: 4px; }
+
+/* 已勾选的业绩条件：直接显示在「上传证明材料」后面 */
+.ex-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ex-tags-label { font-size: 13px; color: var(--text-2); }
+.ex-tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 9px;
+  background: #f6ffed; border: 1px solid #b7eb8f; color: #389e0d; border-radius: 11px;
+  font-size: 12.5px; line-height: 20px; white-space: nowrap; cursor: default;
+}
+.ex-tag .no {
+  display: inline-block; min-width: 16px; height: 16px; line-height: 16px; text-align: center;
+  border-radius: 8px; background: var(--success); color: #fff; font-size: 11px; font-weight: 600;
+}
+.ex-tag .at-file { color: #0958d9; font-size: 11.5px; }
+.ex-tag[title] { cursor: help; }
+.ex-tag .rm {
+  cursor: pointer; color: #389e0d; font-weight: 700; font-size: 13px;
+  padding: 0 4px; border-radius: 8px; line-height: 16px;
+}
+.ex-tag .rm:hover { background: #d9f7be; color: var(--error); }
+.ex-tags-empty { font-size: 13px; color: var(--text-3); }
+
+/* 业绩条件下拉选择面板（仿顶栏用户下拉） */
+.ex-picker { position: relative; }
+.ex-picker-panel {
+  position: absolute; top: 40px; left: 0; width: 660px; max-width: 86vw;
+  background: #fff; border-radius: 4px; border: 1px solid var(--border-light);
+  box-shadow: 0 6px 20px rgba(0,0,0,.16); z-index: 70; padding: 4px 0;
+}
+.ex-picker-head {
+  padding: 7px 16px 6px; font-size: 12px; color: var(--text-3);
+  display: flex; align-items: center; border-bottom: 1px solid var(--border-light);
+  margin-bottom: 2px;
+}
+.ex-picker-head b { color: var(--primary); font-weight: 600; }
+.ex-picker-list { max-height: 340px; overflow-y: auto; padding: 2px 8px; }
+.ex-opt {
+  display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px;
+  border-radius: var(--radius); cursor: pointer; transition: background .15s;
+}
+.ex-opt:hover { background: #e6f4ff; }
+.ex-opt.pick { background: #f6ffed; }
+.ex-opt input { margin-top: 3px; width: 15px; height: 15px; flex: 0 0 15px; cursor: pointer; accent-color: var(--success); }
+.opt-no {
+  flex: 0 0 24px; height: 20px; border-radius: 10px; display: flex; align-items: center;
+  justify-content: center; font-size: 12px; font-weight: 600;
+  background: #f0f0f0; color: var(--text-2);
+}
+.ex-opt.pick .opt-no { background: var(--success); color: #fff; }
+.opt-text { flex: 1; font-size: 13px; line-height: 1.65; color: var(--text-2); }
+.opt-files { font-size: 12px; color: #0958d9; flex: 0 0 auto; }
+
+/* 职业资格证表格 */
+.cert-box {
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  padding: 10px 12px; background: #fafafa;
+}
+.cert-table-wrap { overflow-x: auto; }
+.cert-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1180px; }
+.cert-table th {
+  background: #fff; font-weight: 600; color: var(--text-2); padding: 7px 6px;
+  border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap;
+}
+.cert-table td { padding: 5px 4px; vertical-align: middle; }
+.cert-table .ipt { height: 30px; font-size: 12.5px; padding: 2px 6px; }
+.cert-table .rm { cursor: pointer; color: var(--error); font-weight: 700; font-size: 15px; }
+.cert-tip { margin-top: 6px; }
+.req { color: var(--error); margin-left: 2px; }
+.empty-row td { color: #ccc; height: 42px; }
+.tbl-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  padding: 12px 18px; font-size: 13px; color: var(--text-2);
+}
+.page-num {
+  display: inline-block; min-width: 26px; height: 26px; line-height: 26px; text-align: center;
+  background: var(--primary); color: #fff; border-radius: var(--radius); font-size: 13px;
+}
+
+/* ================= 表单 ================= */
+.ipt {
+  height: 32px; padding: 4px 11px; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13.5px; color: var(--text); background: #fff; outline: none;
+  transition: all .2s; font-family: inherit; width: 100%;
+}
+.ipt:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22,119,255,.12); }
+.ipt[readonly] { background: #f5f5f5; color: var(--text-3); }
+.ipt:disabled { background: #f5f5f5; color: var(--text-3); cursor: not-allowed; }
+textarea.ipt { height: auto; min-height: 56px; resize: vertical; line-height: 1.7; padding: 7px 11px; }
+
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; }
+.fi { display: flex; flex-direction: column; gap: 6px; }
+.fi.full { grid-column: span 3; }
+.fi label { font-size: 12.5px; color: var(--text-2); }
+
+.btn {
+  height: 32px; padding: 0 16px; border: 1px solid var(--border); background: #fff;
+  border-radius: var(--radius); font-size: 13.5px; cursor: pointer; color: var(--text);
+  transition: all .2s; font-family: inherit; white-space: nowrap;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn:focus { outline: none; }
+.btn:focus-visible { outline: 2px solid #91caff; outline-offset: 1px; }
+.btn:disabled { cursor: not-allowed; opacity: .45; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+.btn-lg { height: 38px; padding: 0 26px; font-size: 14.5px; }
+.btn-warn { background: #faad14; border-color: #faad14; color: #fff; }
+.btn-warn:hover:not(:disabled) { background: #ffc53d; border-color: #ffc53d; color: #fff; }
+
+.sheet-sec-title {
+  font-size: 14px; font-weight: 600; margin: 20px 0 12px; padding-left: 9px;
+  border-left: 3px solid var(--primary);
+}
+.sheet-sec-title:first-child { margin-top: 0; }
+
+/* 基础条件 */
+.cond-item {
+  display: flex; gap: 13px; padding: 13px 15px; border: 1px solid var(--border-light);
+  border-radius: var(--radius); background: #fafafa; margin-bottom: 9px;
+}
+.cond-item.confirmed { border-color: #b7eb8f; background: #f6ffed; }
+.cond-no {
+  flex: 0 0 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-weight: 600; background: #fff; border: 2px solid var(--border);
+  color: var(--text-2); font-size: 13.5px;
+}
+.cond-item.confirmed .cond-no { border-color: var(--success); color: var(--success); }
+.cond-main { flex: 1; min-width: 0; }
+.cond-name { font-weight: 600; margin-bottom: 4px; }
+.cond-text { font-size: 13px; color: var(--text-2); line-height: 1.7; margin-bottom: 8px; }
+.note-view { margin-top: 8px; font-size: 13px; }
+
+.cond-summary {
+  padding: 11px 14px; background: #fafafa; border: 1px solid var(--border-light);
+  border-radius: var(--radius); font-size: 13.5px; margin-top: 14px;
+}
+.cond-summary b { color: var(--primary); }
+
+/* 业绩条件：点击展开 */
+.ex-list { display: flex; flex-direction: column; gap: 8px; }
+.ex-item {
+  border: 1px solid var(--border-light); border-radius: var(--radius); background: #fff;
+  transition: all .2s; cursor: pointer;
+}
+.ex-item:hover { border-color: #91caff; }
+.ex-item.pick { border-color: var(--success); background: #f6ffed; }
+.ex-item.open { border-color: var(--primary); box-shadow: 0 2px 8px rgba(22,119,255,.12); }
+.ex-head { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; }
+.ex-no {
+  flex: 0 0 24px; height: 22px; border-radius: 11px; display: flex; align-items: center;
+  justify-content: center; font-size: 12px; font-weight: 600; background: #f0f0f0; color: var(--text-2);
+}
+.ex-item.pick .ex-no { background: var(--success); color: #fff; }
+.ex-text {
+  flex: 1; min-width: 0; font-size: 13px; color: var(--text-2); line-height: 1.65;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.ex-act { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.ex-picked { font-size: 12px; color: var(--success); font-weight: 600; }
+.ex-arrow { color: var(--text-3); font-size: 13px; }
+
+/* 下中下详情 */
+.ex-detail {
+  border-top: 1px dashed var(--border); padding: 13px 14px; background: #fafcff;
+  cursor: default;
+}
+.ex-detail-text { font-size: 13px; line-height: 1.8; color: var(--text); margin-bottom: 10px; }
+.ex-detail-files { margin-bottom: 10px; }
+.ex-detail-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.file-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+  background: #e6f4ff; border: 1px solid #91caff; border-radius: 11px; font-size: 12px;
+  color: #0958d9; margin: 3px 4px 0 0;
+}
+.file-chip .rm { cursor: pointer; color: var(--error); font-weight: 700; }
+.file-empty { font-size: 12px; color: var(--text-3); }
+
+/* 查看弹窗中的证明材料：可点击的文件胶囊 */
+.file-chips { margin-top: 8px; display: flex; flex-wrap: wrap; }
+a.file-chip {
+  cursor: pointer; text-decoration: none;
+  transition: background .18s, border-color .18s, box-shadow .18s;
+}
+a.file-chip:hover {
+  background: #bae0ff; border-color: var(--primary); color: #003eb3;
+  box-shadow: 0 1px 6px rgba(22,119,255,.25); text-decoration: none;
+}
+a.file-chip:focus-visible { outline: 2px solid #91caff; outline-offset: 2px; }
+.file-chip-size { color: var(--text-3); font-size: 11.5px; }
+.file-chip.disabled {
+  cursor: default; color: var(--text-3); background: #fafafa; border-color: var(--border);
+}
+
+/* 附件查看弹窗（含预览） */
+.file-modal { width: 860px; max-width: 100%; }
+.file-modal .modal-body { padding: 16px 20px; }
+.fm-head-name {
+  font-weight: 400; font-size: 13px; color: var(--text-2);
+  max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fm-loading { padding: 40px 0; text-align: center; color: var(--text-3); font-size: 13.5px; }
+.fm-preview {
+  border: 1px solid var(--border-light); border-radius: var(--radius); background: #fafafa;
+  margin-bottom: 12px; overflow: auto;
+}
+.fm-preview.fm-img { text-align: center; max-height: 60vh; padding: 8px; }
+.fm-preview.fm-img img { max-width: 100%; max-height: calc(60vh - 16px); object-fit: contain; }
+.fm-preview.fm-pdf { height: 60vh; position: relative; display: flex; flex-direction: column; }
+.fm-preview.fm-pdf embed { width: 100%; flex: 1; min-height: 0; border: none; }
+.fm-pdf-tip {
+  flex: 0 0 auto; padding: 6px 12px; font-size: 12px; color: var(--text-3);
+  background: #fafafa; border-top: 1px solid var(--border-light); text-align: center;
+}
+.fm-preview.fm-text {
+  max-height: 46vh; padding: 12px 14px; background: #fff; font-size: 13px; line-height: 1.8;
+  white-space: pre-wrap; word-break: break-word;
+}
+.fm-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--text-2); }
+.fm-kv span { color: var(--text-3); margin-right: 6px; }
+.fm-kv b { font-weight: 500; color: var(--text); }
+.fm-cond { font-size: 13px; color: var(--text-2); line-height: 1.7; margin-top: 10px; }
+.modal-foot { gap: 10px; }
+.fm-tip {
+  margin: 12px 0 0; padding: 10px 12px; background: #fffbe6; border: 1px solid #ffe58f;
+  border-radius: var(--radius); font-size: 12.5px; color: #d48806; line-height: 1.7;
+}
+
+.action-bar {
+  margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border-light);
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+
+/* ================= 标签 ================= */
+.badge {
+  display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 12px;
+  line-height: 19px; border: 1px solid; white-space: nowrap;
+}
+.badge-default { background: #fafafa; border-color: #d9d9d9; color: var(--text-2); }
+.badge-processing { background: #e6f4ff; border-color: #91caff; color: #0958d9; }
+.badge-success { background: #f6ffed; border-color: #b7eb8f; color: #389e0d; }
+.badge-warning { background: #fffbe6; border-color: #ffe58f; color: #d48806; }
+.badge-error { background: #fff2f0; border-color: #ffa39e; color: #cf1322; }
+
+/* ================= 申请表（只读/导出） ================= */
+.sheet-title { text-align: center; font-size: 19px; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; }
+.apply-table { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+.apply-table th, .apply-table td { border: 1px solid #8c8c8c; padding: 9px 11px; vertical-align: middle; }
+.apply-table th { background: #fafafa; font-weight: 600; text-align: center; width: 150px; }
+.apply-table td { word-break: break-word; }
+.sub-conds { display: flex; flex-direction: column; gap: 8px; }
+.sub-cond {
+  display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px;
+  background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius);
+}
+.sub-cond.pick { border-color: var(--success); background: #f6ffed; }
+.sub-no {
+  flex: 0 0 24px; height: 22px; border-radius: 11px; display: flex; align-items: center;
+  justify-content: center; font-size: 12px; font-weight: 600; background: var(--success); color: #fff;
+}
+.sub-body { flex: 1; min-width: 0; }
+.sub-text { font-size: 13px; color: var(--text-2); line-height: 1.7; }
+
+/* 第 3 条基础条件下方内嵌的「业绩条件」 */
+.cond-extra {
+  margin-top: 10px; padding: 12px 13px; background: #fff;
+  border: 1px dashed #b7eb8f; border-radius: var(--radius);
+}
+.cond-extra-tip { font-size: 12.5px; color: var(--primary); margin-bottom: 8px; }
+.cond-extra .sub-conds { gap: 8px; }
+.cond-extra .sub-cond:first-child { margin-top: 0; }
+.cond-extra .sub-cond + .sub-cond { margin-top: 8px; }
+
+/* ================= 弹窗 ================= */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex;
+  align-items: center; justify-content: center; z-index: 999; padding: 24px;
+}
+.modal {
+  width: 900px; max-width: 100%; max-height: 90vh; background: #fff; border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.24); display: flex; flex-direction: column;
+}
+.modal-head {
+  padding: 14px 20px; border-bottom: 1px solid var(--border-light); font-weight: 600;
+  font-size: 15px; display: flex; align-items: center; gap: 10px;
+}
+.modal-x { cursor: pointer; color: var(--text-3); font-size: 15px; }
+.modal-x:hover { color: var(--text); }
+.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+.modal-foot {
+  padding: 12px 20px; border-top: 1px solid var(--border-light);
+  display: flex; justify-content: flex-end;
+}
+
+/* ================= 右侧抽屉（驳回原因） ================= */
+.drawer-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 998;
+  animation: drawerFade .18s ease-out;
+}
+@keyframes drawerFade { from { opacity: 0; } to { opacity: 1; } }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 440px; max-width: 92vw;
+  background: #fff; z-index: 999; display: flex; flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0,0,0,.18);
+  animation: drawerSlide .22s ease-out;
+}
+@keyframes drawerSlide { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer-head {
+  flex: 0 0 auto; padding: 16px 20px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600;
+}
+.drawer-x { cursor: pointer; color: var(--text-3); font-size: 15px; margin-left: auto; }
+.drawer-x:hover { color: var(--text); }
+.drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+.drawer-foot {
+  flex: 0 0 auto; padding: 12px 20px; border-top: 1px solid var(--border-light);
+  display: flex; justify-content: flex-end; gap: 10px;
+}
+.dr-label { font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+.dr-label .req { color: var(--error); margin-left: 2px; }
+.dr-targets {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+  padding: 10px 12px; background: #fafafa; border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+.dr-chip {
+  display: inline-block; padding: 1px 9px; border-radius: 11px; font-size: 12.5px;
+  line-height: 20px; background: #e6f4ff; border: 1px solid #91caff; color: #0958d9;
+}
+.dr-textarea { min-height: 150px; }
+.dr-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dr-quick-item {
+  padding: 3px 10px; font-size: 12.5px; line-height: 20px; border-radius: 12px;
+  border: 1px solid var(--border); background: #fff; color: var(--text-2);
+  cursor: pointer; transition: all .2s;
+}
+.dr-quick-item:hover { border-color: var(--primary); color: var(--primary); background: #f0f7ff; }
+.dr-tip { font-size: 12px; color: var(--text-3); margin-top: 10px; }
+.dr-count { font-size: 12px; color: var(--text-3); text-align: right; margin-top: 4px; }
+
+/* 查看弹窗中的驳回原因 */
+.reject-box {
+  margin: 4px 0 16px; padding: 12px 14px; border-radius: var(--radius);
+  background: #fff2f0; border: 1px solid #ffa39e;
+}
+.reject-box-title { font-size: 13.5px; font-weight: 600; color: #cf1322; margin-bottom: 6px; }
+.reject-box-text { font-size: 13.5px; line-height: 1.8; color: var(--text); white-space: pre-wrap; }
+.reject-box-meta { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+/* ================= Toast ================= */
+.toast {
+  position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+  padding: 11px 22px; border-radius: var(--radius); font-size: 13.5px; z-index: 1000;
+  max-width: 680px; line-height: 1.7; box-shadow: 0 4px 14px rgba(0,0,0,.16);
+  white-space: pre-line;
+}
+.toast.success { background: #f6ffed; border: 1px solid #b7eb8f; color: #389e0d; }
+.toast.error { background: #fff2f0; border: 1px solid #ffa39e; color: #cf1322; }
+.toast.info { background: #e6f4ff; border: 1px solid #91caff; color: #0958d9; }
+
+/* ================= 打印 ================= */
+@media print {
+  .sider, .topbar, .tabsbar, .toolbar, .query-area, .sel-tip, .action-bar, .no-print { display: none !important; }
+  body { background: #fff; }
+  .layout { display: block; height: auto; }
+  .content { padding: 0; overflow: visible; }
+  .panel { border: none; }
+  .panel-head { display: none; }
+  .panel-body { padding: 0; }
+  .apply-table th, .apply-table td { border: 1px solid #333 !important; }
+  @page { size: A4; margin: 14mm 12mm; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+ * 双师双能型教师认定 · 数据层
+ * 依据：泉信院人〔2025〕19号《"双师双能型"教师认定实施办法（试行）》
+ * 当前用户固定为「张明（软件学院·教师）」
+ * 状态：填写中 → 已提交 → 认定通过
+ * ===================================================================== */
+(function (global) {
+  'use strict';
+
+  var K = {
+    TEACHERS: 'dt6_teachers',
+    APPLIES: 'dt6_applies',
+    VER: 'dt6_ver'
+  };
+
+  /* 数据版本：名单结构变化时递增，旧数据自动作废重建 */
+  var DATA_VER = 6;
+
+  /* ---------------- 当前登录用户 ---------------- */
+  /* 可切换的教师身份 */
+  var USERS = [
+    { id: 'T1', name: '张明', position: '教师' },
+    { id: 'T2', name: '王红', position: '教师' },
+    { id: 'T3', name: '李白', position: '教师' },
+    { id: 'T4', name: '刘涛', position: '教师' }
+  ];
+  var UK = 'dt6_curuser';
+  function currentUserId() {
+    var id = read(UK, 'T1');
+    for (var i = 0; i < USERS.length; i++) if (USERS[i].id === id) return id;
+    return 'T1';
+  }
+  function setCurrentUser(id) { write(UK, id); }
+  function ME() {
+    var id = currentUserId();
+    for (var i = 0; i < USERS.length; i++) if (USERS[i].id === id) return USERS[i];
+    return USERS[0];
+  }
+  function meText() { return ME().name + '（' + ME().position + '）'; }
+
+  /* ---------------- 认定程序 ---------------- */
+  var PROCEDURE = [
+    { no: 1, title: '个人申报', desc: '符合认定范围的教师，对照认定条件填写《认定申请表》，向所在单位提出书面申请，并提交相关证明材料。' },
+    { no: 2, title: '部门推荐', desc: '各教学单位对教师的申报材料进行初步审核，填写《认定汇总表》，连同申报材料报送教师教学发展中心。' },
+    { no: 3, title: '资格审查', desc: '教师教学发展中心会同相关部门对上报材料进行审核并提出审核意见，报学校批准后公布认定结果。' },
+    { no: 4, title: '学校单独认定', desc: '需要学校单独认定的，由学校组织双师双能教师认定小组进行评审认定。' }
+  ];
+
+  /* ---------------- 认定条件 ---------------- */
+  var BASE_CONDITIONS = [
+    { no: '1', id: 'B1', name: '思想政治素质与师德素养',
+      text: '贯彻党的教育方针，热爱高等教育事业，具有良好的思想政治素质和师德素养，落实立德树人根本任务，自觉践行社会主义核心价值观，弘扬教育家精神、劳动精神、工匠精神，教书育人、关爱学生。' },
+    { no: '2', id: 'B2', name: '理论教学与实践教学能力',
+      text: '坚持校企合作、产教融合，具备相应的理论教学和实践教学能力，积极参加教学改革与研究，能够熟练运用现代信息技术开展教学。' },
+    { no: '3', id: 'B3', name: '资格门槛 + 教学质量 + 业绩条件之一',
+      text: '具有高等学校教师资格；或取得相关高级专业技术职务，经过校级教学资格专项培训，且考核合格；或者参加国家、省政府部门组织的教师专业技能培训并获得合格证书。教学质量考核达到合格以上，且具备下列条件之一：' }
+  ];
+
+  var EXTRA_CONDITIONS = [
+    { no: '1', id: 'E1', name: '非教师系列中级职称 / 执业资格', text: '取得本专业非教师系列的中级及以上专业技术职务；或行业执业资格证书。' },
+    { no: '2', id: 'E2', name: '高级职业技能资格 / 考评员 / 技能培训', text: '通过国家技能鉴定获得本专业高级（三级）以上国家或行业的职业（技能）资格证书；或具有国家职业技能鉴定考评员资格证书；或参加省（部）级以上权威部门组织的本专业职业技能培训获得合格证书；或近五年获得市级以上技术革新相关的荣誉称号。' },
+    { no: '3', id: 'E3', name: '企业工作经历 / 挂职锻炼', text: '具有三年以上行业企业相关工作经历或近五年有半年以上在行业企业或科研单位从事本专业或相近专业的挂职工作经历，能全面指导学生实验、实训等课程实践活动。' },
+    { no: '4', id: 'E4', name: '应用技术研究 / 发明专利', text: '近五年主持或主要参与（排名前三）应用技术研究或获得的国家发明专利，成果转化、经济效益或社会效益良好。' },
+    { no: '5', id: 'E5', name: '实践教学设施建设 / 校外实践', text: '近五年主持校级及以上的实践教学设施建设或自制（改造）仪器设备项目，通过验收且使用效果良好；或近五年主持开展基层宣讲、社团训练等校外实践活动年均五次以上且效果良好。' },
+    { no: '6', id: 'E6', name: '本人技能竞赛获奖', text: '本人参加市级及以上与本专业相关的技能竞赛获得代表本领域较高水平的奖项。' },
+    { no: '7', id: 'E7', name: '指导学生竞赛 / 毕设获奖', text: '指导学生获得市级及以上创新创业类竞赛奖项；或指导学生毕业设计获得省级及以上奖励。' },
+    { no: '8', id: 'E8', name: '其他经学校认可的条件', text: '其他经学校认可的条件。' }
+  ];
+
+  /* ---------------- 状态 ---------------- */
+  var STATUS = {
+    DRAFT:     { text: '未审核', badge: 'badge-default' },
+    SUBMITTED: { text: '待审批', badge: 'badge-processing' },
+    CERTIFIED: { text: '认定通过', badge: 'badge-success' },
+    RETURNED:  { text: '已驳回', badge: 'badge-error' }
+  };
+  function statusText(s) { return (STATUS[s] || {}).text || '未申报'; }
+  function statusBadge(s) { return (STATUS[s] || {}).badge || 'badge-default'; }
+
+  /* ---------------- 工具 ---------------- */
+  function now() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+           p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function uid(pre) { return (pre || 'ID') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function read(key, fb) {
+    try {
+      var r = localStorage.getItem(key);
+      if (r === null || r === undefined || r === '') return fb;
+      try {
+        var v = JSON.parse(r);
+        if (v != null) return v;
+      } catch (e) {
+        /* 存的是裸字符串（非 JSON），直接返回原值 */
+        return r;
+      }
+    } catch (e) {}
+    return fb;
+  }
+  function write(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  /* ---------------- 教师名单 ---------------- */
+  var SEED = [
+    { name: '张明', dept: '软件学院', phone: '13800000001', workStart: '2015-07', position: '教师' },
+    { name: '王红', dept: '软件学院', phone: '13800000006', workStart: '2016-08', position: '教师' },
+    { name: '李白', dept: '软件学院', phone: '13800000007', workStart: '2017-09', position: '教师' },
+    { name: '刘涛', dept: '软件学院', phone: '13800000008', workStart: '2014-03', position: '教师' },
+    { name: '刘洋', dept: '软件学院', phone: '13800000002', workStart: '2012-03', position: '教师' },
+    { name: '陈静', dept: '机械与电气工程学院', phone: '13800000003', workStart: '2018-09', position: '教师' },
+    { name: '黄强', dept: '电子与通信工程学院', phone: '13800000004', workStart: '2016-09', position: '教师' },
+    { name: '吴芳', dept: '创意设计学院', phone: '13800000005', workStart: '2019-07', position: '教师' }
+  ];
+  function loadTeachers() {
+    var list = read(K.TEACHERS, null);
+    var ver = read(K.VER, 0);
+
+    /* 版本不符 / 名单缺失 / 关键教师对不上 → 重建名单 */
+    var needRebuild = !list || !list.length || ver !== DATA_VER;
+    if (!needRebuild) {
+      /* 校验 USERS 中每位教师 ID 与姓名是否一致，不一致说明是旧数据 */
+      for (var u = 0; u < USERS.length; u++) {
+        var hit = null;
+        for (var j = 0; j < list.length; j++) if (list[j].id === USERS[u].id) { hit = list[j]; break; }
+        if (!hit || hit.name !== USERS[u].name) { needRebuild = true; break; }
+      }
+    }
+
+    if (needRebuild) {
+      list = SEED.map(function (t, i) {
+        return { id: 'T' + (i + 1), name: t.name, dept: t.dept, phone: t.phone,
+                 workStart: t.workStart, position: t.position, seq: i + 1 };
+      });
+      write(K.TEACHERS, list);
+      write(K.VER, DATA_VER);
+    }
+    return list;
+  }
+  function myTeacher() {
+    var id = currentUserId();
+    var me = null;
+    for (var k = 0; k < USERS.length; k++) if (USERS[k].id === id) { me = USERS[k]; break; }
+    if (!me) me = USERS[0];
+
+    var l = loadTeachers();
+    for (var i = 0; i < l.length; i++) {
+      /* 必须 ID 与姓名同时匹配，防止脏数据串号 */
+      if (l[i].id === me.id && l[i].name === me.name) return l[i];
+    }
+    /* 名单里没有这个人：用身份常量兜底并补进名单 */
+    var t = { id: me.id, name: me.name, dept: '软件学院', phone: '',
+              workStart: '', position: me.position, seq: l.length + 1 };
+    l.push(t);
+    write(K.TEACHERS, l);
+    return t;
+  }
+
+  /* ---------------- 申报表 ---------------- */
+  function loadApplies() {
+    var list = read(K.APPLIES, []);
+    if (!Array.isArray(list)) return [];
+    /* 规范化：补齐旧数据缺失的字段，避免渲染时报 undefined.length */
+    list.forEach(function (a) {
+      if (!a || typeof a !== 'object') return;
+      if (!Array.isArray(a.selectedExtra)) a.selectedExtra = [];
+      if (!Array.isArray(a.certList) || !a.certList.length) a.certList = [{}];
+      if (!Array.isArray(a.baseConfirmed)) a.baseConfirmed = [];
+      if (!a.baseNotes || typeof a.baseNotes !== 'object') a.baseNotes = { B1: '', B2: '', B3: '' };
+      ['B1', 'B2', 'B3'].forEach(function (k) {
+        if (typeof a.baseNotes[k] !== 'string') a.baseNotes[k] = '';
+      });
+      if (!a.extraEvidence || typeof a.extraEvidence !== 'object') a.extraEvidence = {};
+      if (typeof a.status !== 'string') a.status = 'DRAFT';
+      /* 驳回原因（旧数据没有该字段，补默认值） */
+      if (typeof a.returnReason !== 'string') a.returnReason = '';
+      if (typeof a.returnBy !== 'string') a.returnBy = '';
+    });
+    return list;
+  }
+  function saveApplies(l) { write(K.APPLIES, l); }
+  function findApply(teacherId) {
+    var a = loadApplies();
+    for (var i = 0; i < a.length; i++) if (a[i].teacherId === teacherId) return a[i];
+    return null;
+  }
+
+  function blankApply(t) {
+    return {
+      id: uid('A'), teacherId: t.id,
+      name: t.name, dept: t.dept, birth: '', workStart: t.workStart || '', position: t.position || '教师',
+      gradSchool: '', gradTime: '', major: '', education: '', degree: '', courses: '',
+      techTitleEdu: '', techTitleOther: '', qualityLevel: '',
+      certList: [{}],   /* 职业资格证/技能等级证：名称+编号，可多行 */
+      baseNotes: { B1: '', B2: '', B3: '' },
+      selectedExtra: [], extraEvidence: {},
+      status: 'DRAFT',
+      submitTime: null, certifyTime: null,
+      createTime: now()
+    };
+  }
+
+  function getOrCreateApply(teacherId) {
+    var a = findApply(teacherId);
+    if (a) return a;
+    var t = loadTeachers().filter(function (x) { return x.id === teacherId; })[0];
+    if (!t) return null;
+    a = blankApply(t);
+    var all = loadApplies(); all.push(a); saveApplies(all);
+    return a;
+  }
+
+  function saveApply(a) {
+    var all = loadApplies(), i;
+    for (i = 0; i < all.length; i++) if (all[i].id === a.id) { all[i] = a; saveApplies(all); return; }
+    all.push(a); saveApplies(all);
+  }
+
+  /* ---------------- 校验 ---------------- */
+  function validateApply(a) {
+    var errs = [];
+    if (!a.name) errs.push('缺少姓名');
+    if (!a.dept) errs.push('请填写所在部门');
+    if (!a.workStart) errs.push('请填写参加工作时间');
+    if (!a.techTitleEdu) errs.push('请填写高校系列技术职称');
+    if (!a.qualityLevel) errs.push('请填写近两年教学质量考核等级');
+    BASE_CONDITIONS.forEach(function (c) {
+      if (!(a.baseNotes[c.id] || '').trim()) errs.push('请填写基础条件第 ' + c.no + ' 条的说明');
+    });
+    if (!a.selectedExtra.length) errs.push('"业绩条件"需至少勾选 1 项（8 选 1）');
+    a.selectedExtra.forEach(function (id) {
+      if (!(a.extraEvidence[id] || []).length) {
+        var e = EXTRA_CONDITIONS.filter(function (x) { return x.id === id; })[0];
+        errs.push('业绩条件第 ' + (e ? e.no : '?') + ' 项未上传证明材料');
+      }
+    });
+    return errs;
+  }
+
+  /* ---------------- 流转 ---------------- */
+  function submitApply(a) {
+    var errs = validateApply(a);
+    if (errs.length) return { ok: false, errs: errs };
+    var wasReturned = a.status === 'RETURNED';
+    a.status = 'SUBMITTED';
+    a.submitTime = now();
+    a.returnTime = null;
+    /* 重新提交后旧的驳回原因不再适用，清空（可在历史里保留） */
+    if (a.returnReason) {
+      a.lastReturnReason = a.returnReason;
+      a.lastReturnTime = a.returnTime || a.lastReturnTime;
+    }
+    a.returnReason = '';
+    a.returnBy = '';
+    saveApply(a);
+    pushMsg(wasReturned ? '申报表已重新提交' : '申报表已提交', a.name);
+    return { ok: true };
+  }
+
+  /** 是否可编辑：草稿、已驳回都可以改 */
+  function canEdit(a) { return !!a && (a.status === 'DRAFT' || a.status === 'RETURNED'); }
+
+  /** 审批通过（可撤回） */
+  function certify(ids, on) {
+    var all = loadApplies(), n = 0;
+    all.forEach(function (a) {
+      if (ids.indexOf(a.teacherId) === -1) return;
+      if (on && a.status === 'SUBMITTED') {
+        a.status = 'CERTIFIED'; a.certifyTime = now(); n++;
+        pushMsg('申报表已审批通过', a.name, a.teacherId);
+      }
+      if (!on && a.status === 'CERTIFIED') { a.status = 'SUBMITTED'; a.certifyTime = null; n++; }
+    });
+    saveApplies(all);
+    return n;
+  }
+
+  /* ---------------- 消息（按身份隔离） ---------------- */
+  var MK = 'dt6_msgs';
+
+  /* 全部身份的消息：{ T1:[], T2:[], ... } */
+  function allMsgs() {
+    var box = read(MK, {});
+    return (box && typeof box === 'object' && !Array.isArray(box)) ? box : {};
+  }
+  /** 读取当前身份的消息 */
+  function loadMsgs() {
+    var box = allMsgs();
+    var id = currentUserId();
+    return Array.isArray(box[id]) ? box[id] : [];
+  }
+  function saveMsgs(l) {
+    var box = allMsgs();
+    box[currentUserId()] = l;
+    write(MK, box);
+  }
+  /** 给指定教师（默认当前身份）发消息 */
+  function pushMsg(text, who, teacherId) {
+    var box = allMsgs();
+    var tid = teacherId || currentUserId();
+    var list = Array.isArray(box[tid]) ? box[tid] : [];
+    list.unshift({ id: uid('M'), text: text, who: who || '', time: now(), read: false });
+    if (list.length > 30) list = list.slice(0, 30);
+    box[tid] = list;
+    write(MK, box);
+  }
+  function markMsgsRead() {
+    var l = loadMsgs();
+    l.forEach(function (m) { m.read = true; });
+    saveMsgs(l);
+  }
+  function unreadCount() { return loadMsgs().filter(function (m) { return !m.read; }).length; }
+
+  /** 驳回（可撤回）：待审批 → 已驳回
+   *  reason 为驳回原因，写入申报表并在铃铛消息中带上，供教师在「查看」中看到 */
+  function returnBack(ids, on, reason) {
+    var all = loadApplies(), n = 0;
+    var why = (reason || '').trim();
+    all.forEach(function (a) {
+      if (ids.indexOf(a.teacherId) === -1) return;
+      if (on && a.status === 'SUBMITTED') {
+        a.status = 'RETURNED'; a.returnTime = now();
+        a.returnReason = why;
+        a.returnBy = meText();
+        n++;
+        pushMsg('申报表已被驳回' + (why ? '：' + why : ''), a.name, a.teacherId);
+      }
+      if (!on && a.status === 'RETURNED') {
+        a.status = 'SUBMITTED'; a.returnTime = null;
+        a.returnReason = ''; a.returnBy = '';
+        n++;
+      }
+    });
+    saveApplies(all);
+    return n;
+  }
+
+  /** 材料情况 */
+  function materialText(a) {
+    if (!a || a.status === 'DRAFT') return { applied: false, text: '未申报', complete: false };
+    var extraOk = a.selectedExtra.length > 0 && a.selectedExtra.every(function (id) {
+      return (a.extraEvidence[id] || []).length > 0;
+    });
+    var baseOk = BASE_CONDITIONS.every(function (c) { return (a.baseNotes[c.id] || '').trim(); });
+    var complete = extraOk && baseOk;
+    return { applied: true, complete: complete,
+             text: complete ? '申请表完整　佐证材料齐全' : '申请表完整　佐证材料不齐全' };
+  }
+
+  /** 列表行：所有已提交的教师 */
+  function listRows() {
+    var rows = [];
+    loadTeachers().forEach(function (t) {
+      var a = findApply(t.id);
+      if (!a || a.status === 'DRAFT') return;
+      rows.push({ teacher: t, apply: a, mat: materialText(a) });
+    });
+    return rows;
+  }
+
+  function resetAll() {
+    try { localStorage.removeItem(K.TEACHERS); localStorage.removeItem(K.APPLIES); } catch (e) {}
+  }
+
+  global.DATA = {
+    ME: ME, meText: meText, USERS: USERS,
+    currentUserId: currentUserId, setCurrentUser: setCurrentUser,
+    PROCEDURE: PROCEDURE,
+    BASE_CONDITIONS: BASE_CONDITIONS, EXTRA_CONDITIONS: EXTRA_CONDITIONS,
+    STATUS: STATUS, statusText: statusText, statusBadge: statusBadge,
+    loadTeachers: loadTeachers, myTeacher: myTeacher,
+    loadApplies: loadApplies, findApply: findApply,
+    getOrCreateApply: getOrCreateApply, saveApply: saveApply,
+    validateApply: validateApply, submitApply: submitApply, canEdit: canEdit, certify: certify,
+    returnBack: returnBack,
+    loadMsgs: loadMsgs, markMsgsRead: markMsgsRead, unreadCount: unreadCount,
+    materialText: materialText, listRows: listRows,
+    resetAll: resetAll, now: now, uid: uid
+  };
+})(window);
+</script>
+<script>
+/* =====================================================================
+ * 双师双能型教师认定 · 界面
+ * 结构参考 JeecgBoot 列表页：
+ *   顶栏 → 页签（首页 / 申报表填写）→ 查询区 → 操作按钮 → 表格
+ * 当前用户：张明（教师）
+ * ===================================================================== */
+(function () {
+  'use strict';
+  var D = window.DATA;
+
+  var state = {
+    tab: 'home',              /* home | apply */
+    checked: [],              /* 列表中勾选的教师 */
+    toast: null,
+    keyword: '',
+    selectedExtra: null,      /* 兼容旧状态 */
+    pickOpen: false,
+    editTeacherId: null,      /* 从列表「操作」列点「修改」进入的教师 ID */
+    rejectDrawer: null,       /* 右侧驳回抽屉：{ teacherIds: [], reason: '' } | null */
+    fileView: null,           /* 附件查看：{ condId: 'E2', file: { name, size, time } } | null */
+    subTab: 'cond'            /* 申报表内：cond | info */
+  };
+
+  /* ================= 工具 ================= */
+  function esc(s) {
+    if (s == null) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function toast(msg, type) {
+    state.toast = { msg: msg, type: type || 'info' };
+    render();
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { state.toast = null; render(); }, 3800);
+  }
+  function el(id) { return document.getElementById(id); }
+  /** 正在编辑的申报表：优先取「操作」列点「修改」指定的人，否则为当前身份本人 */
+  function targetTeacher() {
+    if (state.editTeacherId) {
+      var l = D.loadTeachers();
+      for (var i = 0; i < l.length; i++) if (l[i].id === state.editTeacherId) return l[i];
+    }
+    return D.myTeacher();
+  }
+  function myApply() {
+    var t = targetTeacher();
+    return t ? D.findApply(t.id) : null;
+  }
+
+  /* ================= 顶栏 ================= */
+  function renderTopbar() {
+    var un = D.unreadCount();
+    var msgs = D.loadMsgs();   /* 已按当前身份隔离 */
+    var bellTip = msgs.length
+      ? msgs.map(function (m) {
+          return (m.read ? '' : '● ') + esc(m.text) + '　' + esc((m.time || '').slice(5, 16));
+        }).join('\n')
+      : '当前未收到消息';
+
+    return '<header class="topbar">' +
+      '<div class="tb-left"><span class="tb-menu">☰</span>' +
+        '<span class="tb-title">欢迎进入 JeecgBoot 企业级低代码平台</span></div>' +
+      '<div class="tb-right">' +
+
+        /* 消息铃铛 */
+        '<div class="bell-wrap" id="bellWrap">' +
+          '<span class="bell">🔔</span>' +
+          (un ? '<span class="bell-badge">' + un + '</span>' : '') +
+          '<div class="bell-tip">' + bellTip.replace(/\n/g, '<br>') + '</div>' +
+        '</div>' +
+
+        /* 用户下拉 */
+        '<div class="user-wrap" id="userWrap">' +
+          '<div class="user-btn" id="userBtn">' +
+            '<span class="tb-avatar">' + esc(D.ME().name.slice(0, 1)) + '</span>' +
+            '<span class="tb-user">' + esc(D.meText()) + '</span>' +
+            '<span class="caret">▾</span>' +
+          '</div>' +
+          '<div class="user-menu" id="userMenu">' +
+            D.USERS.map(function (u) {
+              var on = u.id === D.currentUserId();
+              return '<div class="um-item um-switch' + (on ? ' on' : '') + '" data-switch="' + u.id + '">' +
+                esc(u.name) + '（' + esc(u.position) + '）</div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+      '</div>' +
+      '</header>';
+  }
+
+  /* ================= 列表中"查看"弹窗 ================= */
+  function renderViewModal() {
+    if (!state.viewTeacherId) return '';
+    var t = D.loadTeachers().filter(function (x) { return x.id === state.viewTeacherId; })[0];
+    var a = D.findApply(state.viewTeacherId);
+    if (!t || !a) return '';
+    var reject = (a.returnReason || '').trim()
+      ? '<div class="reject-box">' +
+          '<div class="reject-box-title">驳回原因</div>' +
+          '<div class="reject-box-text">' + esc(a.returnReason) + '</div>' +
+          /* 不显示驳回人身份（如「王红（教师）」），只保留驳回时间 */
+          (a.returnTime ? '<div class="reject-box-meta">' + esc(a.returnTime) + '</div>' : '') +
+        '</div>'
+      : '';
+    return '<div class="modal-mask" id="viewMask">' +
+      '<div class="modal">' +
+        '<div class="modal-head">' + esc(t.name) + ' 的认定申请表' +
+          '<span class="badge ' + D.statusBadge(a.status) + '">' + D.statusText(a.status) + '</span>' +
+          '<span style="flex:1"></span>' +
+          '<span class="modal-x" id="vmClose">✕</span></div>' +
+        '<div class="modal-body">' + reject + renderSheetView(a) + '</div>' +
+      '</div></div>';
+  }
+
+  /* ================= 附件查看弹窗（查看申报表时点证明材料） ================= */
+  function renderFileModal() {
+    var f = state.fileView;
+    if (!f) return '';
+    var e = D.EXTRA_CONDITIONS.filter(function (x) { return x.id === f.condId; })[0];
+    var name = f.file.name || '未命名文件';
+    var canPreview = !!f.url && (isImageFile(name) || isPdfFile(name) || isTextFile(name));
+    var preview = '';
+    if (f.url) {
+      if (isImageFile(name)) {
+        preview = '<div class="fm-preview fm-img"><img src="' + esc(f.url) + '" alt="' + esc(name) + '"></div>';
+      } else if (isPdfFile(name)) {
+        /* 用 #toolbar=0 等参数尽量隐藏阅览器自带工具栏（不同浏览器表现略有差异），
+           无法内嵌时也会在下方提示用「下载原件」打开 */
+        preview = '<div class="fm-preview fm-pdf">' +
+          '<embed src="' + esc(f.url) + '#toolbar=0&navpanes=0&scrollbar=1&view=FitH" type="application/pdf">' +
+          '<div class="fm-pdf-tip">若上方空白无法显示，请点击右下角「下载原件」用本机 PDF 软件打开</div>' +
+        '</div>';
+      } else if (isTextFile(name)) {
+        preview = '<div class="fm-preview fm-text" id="fmText">读取中…</div>';
+      }
+    }
+    var loading = f.loading;
+    var body;
+    if (loading) {
+      body = '<div class="fm-loading">正在读取文件…</div>';
+    } else if (f.missing) {
+      body = '<div class="fm-tip">该文件未找到（可能是在旧版本上传的，或浏览器本地数据被清除），仅保留文件信息。</div>';
+    } else {
+      body = preview +
+        (canPreview ? '' : '<div class="fm-tip">该格式（' +
+          esc((name.split('.').pop() || '').toUpperCase()) + '）不支持在网页内预览，可点击下方「下载原件」用本机软件打开。</div>') +
+        '<div class="fm-meta">' +
+          '<div class="fm-kv"><span>文件名</span><b>' + esc(name) + '</b></div>' +
+          '<div class="fm-kv"><span>大小</span><b>' + (f.file.size ? fmtSize(f.file.size) : '—') + '</b></div>' +
+          '<div class="fm-kv"><span>上传时间</span><b>' + esc(f.file.time || '—') + '</b></div>' +
+        '</div>' +
+        (e ? '<div class="fm-cond"><b>所属业绩条件：</b>' + esc(e.text) + '</div>' : '');
+    }
+    return '<div class="modal-mask" id="fileMask">' +
+      '<div class="modal file-modal">' +
+        '<div class="modal-head">' +
+          (isImageFile(name) ? '🖼 ' : isPdfFile(name) ? '📄 ' : '📎 ') + '证明材料' +
+          '<span class="badge badge-processing">第 ' + esc(e ? e.no : '?') + ' 项</span>' +
+          '<span class="fm-head-name">' + esc(name) + '</span>' +
+          '<span style="flex:1"></span>' +
+          '<span class="modal-x" id="fileClose">✕</span></div>' +
+        '<div class="modal-body">' + body + '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn" id="fileCloseBtn">关闭</button>' +
+          '<button class="btn btn-primary" id="fileDownload"' + (f.url ? '' : ' disabled') + '>⬇ 下载原件</button>' +
+        '</div>' +
+      '</div></div>';
+  }
+
+  /* ================= 右侧抽屉：填写驳回原因 ================= */
+  var REJECT_QUICK = [
+    '佐证材料不齐全',
+    '佐证材料与所填条件不符',
+    '基本信息填写不完整',
+    '业绩条件未满足认定要求',
+    '证书信息有误'
+  ];
+
+  function renderRejectDrawer() {
+    var d = state.rejectDrawer;
+    if (!d) return '';
+    var names = d.teacherIds.map(function (id) {
+      var t = D.loadTeachers().filter(function (x) { return x.id === id; })[0];
+      return t ? t.name : id;
+    });
+    var val = d.reason || '';
+    return '<div class="drawer-mask" id="drMask"></div>' +
+      '<aside class="drawer" id="rejectDrawer" role="dialog" aria-label="填写驳回原因">' +
+        '<div class="drawer-head">驳回申报表<span class="drawer-x" id="drClose">✕</span></div>' +
+        '<div class="drawer-body">' +
+          '<div class="dr-label">驳回对象</div>' +
+          '<div class="dr-targets">' + names.map(function (n) {
+            return '<span class="dr-chip">' + esc(n) + '</span>';
+          }).join('') + '</div>' +
+          '<div class="dr-label">驳回原因<span class="req">*</span></div>' +
+          '<textarea class="ipt dr-textarea" id="drReason" maxlength="200" ' +
+            'placeholder="请填写驳回原因，教师将在「查看」中看到该原因">' + esc(val) + '</textarea>' +
+          '<div class="dr-quick">' + REJECT_QUICK.map(function (q) {
+            return '<span class="dr-quick-item" data-quick="' + esc(q) + '">' + esc(q) + '</span>';
+          }).join('') + '</div>' +
+          '<div class="dr-tip">点击上方常用原因可快速填入；驳回后教师会收到消息通知。</div>' +
+          '<div class="dr-count"><span id="drCount">' + val.length + '</span>/200</div>' +
+        '</div>' +
+        '<div class="drawer-foot">' +
+          '<button class="btn" id="drCancel">取消</button>' +
+          '<button class="btn btn-warn" id="drConfirm">确认驳回</button>' +
+        '</div>' +
+      '</aside>';
+  }
+
+  /* 只读版申报表（弹窗 / 导出共用） */
+  function renderSheetView(a) {
+    /* 第 3 条基础条件（资格门槛 + 教学质量 + 业绩条件之一）下方内嵌业绩条件 */
+    var EXTRA_UNDER = 'B3';
+
+    /* 已选业绩条件（内嵌在第 3 条基础条件下方）
+       证明材料以单个文件胶囊展示，点击可查看该文件 */
+    var extraItems = D.EXTRA_CONDITIONS.filter(function (e) {
+      return a.selectedExtra.indexOf(e.id) !== -1;
+    }).map(function (e) {
+      var list = a.extraEvidence[e.id] || [];
+      var chips = list.map(function (f, i) {
+        return '<a class="file-chip" data-file="' + esc(e.id + '|' + i) + '" ' +
+          'title="点击查看：' + esc(f.name || '') + (f.size ? '（' + fmtSize(f.size) + '）' : '') + '">' +
+          '📎 ' + esc(f.name || '未命名文件') +
+          (f.size ? '<span class="file-chip-size">' + fmtSize(f.size) + '</span>' : '') +
+        '</a>';
+      }).join('');
+      return '<div class="sub-cond pick">' +
+        '<span class="sub-no">' + e.no + '</span>' +
+        '<div class="sub-body"><div class="sub-text">' + esc(e.text) + '</div>' +
+          '<div class="file-chips">' +
+            (chips || '<span class="file-chip disabled">📎 未上传</span>') +
+          '</div>' +
+        '</div></div>';
+    }).join('');
+
+    var extraBlock =
+      '<div class="cond-extra">' +
+        '<div class="cond-extra-tip">业绩条件（8 选 1）已选：' +
+          (a.selectedExtra.length ? a.selectedExtra.map(function (id) {
+            var e = D.EXTRA_CONDITIONS.filter(function (x) { return x.id === id; })[0];
+            return e ? '第 ' + e.no + ' 项' : '';
+          }).filter(Boolean).join('、') : '无') +
+        '</div>' +
+        (extraItems || '<div class="muted small" style="margin-top:8px">未勾选业绩条件</div>') +
+      '</div>';
+
+    var baseHtml = D.BASE_CONDITIONS.map(function (c) {
+      return '<div class="cond-item confirmed">' +
+        '<div class="cond-no">' + c.no + '</div>' +
+        '<div class="cond-main"><div class="cond-name">' + esc(c.name) + '</div>' +
+          '<div class="cond-text">' + esc(c.text) + '</div>' +
+          '<div class="note-view"><b>本人说明：</b>' +
+            ((a.baseNotes[c.id] || '').trim() ? esc(a.baseNotes[c.id]) : '<span class="muted">未填写</span>') +
+          '</div>' +
+          (c.id === EXTRA_UNDER ? extraBlock : '') +
+        '</div></div>';
+    }).join('');
+
+    function row(label, val, label2, val2) {
+      var s = '<tr><th>' + label + '</th><td>' + (esc(val) || '—') + '</td>';
+      if (label2) s += '<th>' + label2 + '</th><td>' + (esc(val2) || '—') + '</td></tr>';
+      else s += '<td colspan="2"></td></tr>';
+      return s;
+    }
+
+    return '<div class="sheet-title">泉州信息工程学院</div>' +
+      '<div class="sheet-title" style="margin-top:-4px">“双师双能型”教师认定申请表</div>' +
+      '<div style="height:16px"></div>' +
+      '<div class="sheet-sec-title">一、基本信息</div>' +
+      '<table class="apply-table">' +
+        row('姓名', a.name, '出生年月', a.birth) +
+        row('参加工作时间', a.workStart, '所在部门', a.dept) +
+        row('职务', a.position, '毕业学校', a.gradSchool) +
+        row('毕业时间', a.gradTime, '所学专业', a.major) +
+        row('最高学历', a.education, '最高学位', a.degree) +
+        row('承担的主要课程', a.courses) +
+        row('高校系列技术职称', a.techTitleEdu, '其他系列技术职称', a.techTitleOther) +
+        '<tr><th>职业资格证或<br>技能等级证</th><td colspan="3">' +
+          ((a.certList || []).filter(function (c) {
+            return c && (c.name || c.no || c.category);
+          }).map(function (c) {
+            var parts = [];
+            if (c.category) parts.push(esc(c.category));
+            if (c.subType) parts.push(esc(c.subType));
+            parts.push('<b>' + esc(c.name || '—') + '</b>');
+            if (c.level) parts.push(esc(c.level));
+            if (c.no) parts.push('编号：' + esc(c.no));
+            if (c.issuer) parts.push(esc(c.issuer) + '颁发');
+            if (c.issueDate) parts.push(esc(c.issueDate) + ' 取得');
+            if (c.validUntil) parts.push('有效期至 ' + esc(c.validUntil));
+            return parts.join('　');
+          }).join('<br>') || '—') + '</td></tr>' +
+        '<tr><th>近两年教学质量<br>考核等级</th><td colspan="3">' + (esc(a.qualityLevel) || '—') + '</td></tr>' +
+      '</table>' +
+      '<div class="sheet-sec-title">二、认定条件</div>' +
+      '<div class="small muted" style="margin-bottom:8px">基础条件 3 项</div>' + baseHtml;
+  }
+
+  /* ================= 页面：首页（列表） ================= */
+
+  /* 操作列按钮：
+   *   查看 —— 始终显示
+   *   审批 —— 待审批状态，作用同工具栏「审批」
+   *   驳回 —— 待审批状态，作用同工具栏「驳回」
+   *   修改 —— 待审批 / 已驳回状态，直接进入该教师的申报表修改
+   */
+  function renderRowOps(t, a) {
+    var st = a.status;
+    var h = '<a class="link" data-view="' + esc(t.id) + '">查看</a>';
+    if (st === 'SUBMITTED') {
+      h += '<a class="link" data-rowact="approve" data-tid="' + esc(t.id) + '">审批</a>' +
+           '<a class="link" data-rowact="return" data-tid="' + esc(t.id) + '">驳回</a>';
+    }
+    if (st === 'SUBMITTED' || st === 'RETURNED') {
+      h += '<a class="link" data-rowact="edit" data-tid="' + esc(t.id) + '">修改</a>';
+    }
+    return h;
+  }
+
+  function pageHome() {
+    var rows = D.listRows();
+    if (state.keyword) {
+      rows = rows.filter(function (r) { return r.teacher.name.indexOf(state.keyword) !== -1; });
+    }
+    var checkedRows = rows.filter(function (r) { return state.checked.indexOf(r.teacher.id) !== -1; });
+    var selAll = rows.length > 0 && checkedRows.length === rows.length;
+
+    var trs = rows.map(function (r) {
+      var t = r.teacher, a = r.apply;
+      var chk = state.checked.indexOf(t.id) !== -1;
+      return '<tr' + (chk ? ' class="selected"' : '') + '>' +
+        '<td class="c"><input type="checkbox" class="rowchk" data-chk="' + esc(t.id) + '"' + (chk ? ' checked' : '') + '></td>' +
+        '<td class="c">' + t.seq + '</td>' +
+        '<td>' + esc(t.name) + '</td>' +
+        '<td class="c">' + (esc(a.dept) || '—') + '</td>' +
+        '<td class="c">' + (esc(a.workStart) || '—') + '</td>' +
+        '<td class="c">' + (esc(t.phone) || '—') + '</td>' +
+        '<td class="c"><span class="badge ' + (r.mat.complete ? 'badge-success' : 'badge-warning') + '">' +
+          r.mat.text + '</span></td>' +
+        '<td class="c"><span class="badge ' + D.statusBadge(a.status) + '">' + D.statusText(a.status) + '</span></td>' +
+        '<td class="c op-cell">' + renderRowOps(t, a) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var emptyRows = '';
+    for (var i = rows.length; i < 4; i++) {
+      emptyRows += '<tr class="empty-row"><td class="c">' + (i + 1) + '</td>' +
+        '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+    }
+
+    var selTip = checkedRows.length
+      ? '<div class="sel-tip"><span class="sel-dot"></span>已选中 <b>' + checkedRows.length + '</b> 位教师：' +
+        checkedRows.map(function (r) { return esc(r.teacher.name); }).join('、') + '</div>'
+      : '<div class="sel-tip"><span class="sel-dot gray"></span>未选中任何数据</div>';
+
+    return '<div class="query-area">' +
+        '<div class="q-item"><label>姓名：</label>' +
+          '<input class="ipt" id="qName" value="' + esc(state.keyword) + '" placeholder="请输入名字"></div>' +
+        '<button class="btn btn-primary" id="btnSearch">🔍 查询</button>' +
+        '<button class="btn" id="btnResetSearch">↻ 重置</button>' +
+      '</div>' +
+
+      '<div class="toolbar">' +
+        '<button class="btn btn-primary" id="btnApplyTab">＋ 申请</button>' +
+        '<button class="btn btn-primary" id="btnApprove">✓ 审批</button>' +
+        '<button class="btn btn-warn" id="btnReturn">↩ 驳回</button>' +
+        '<button class="btn btn-primary" id="btnExport">⬇ 导出</button>' +
+      '</div>' +
+
+      selTip +
+
+      '<div class="panel"><div class="panel-body" style="padding:0">' +
+        '<table class="tbl">' +
+          '<thead><tr>' +
+            '<th style="width:72px" class="c">' +
+              '<span class="btn-selall" id="chkAll">' + (selAll ? '取消全选' : '全选') + '</span>' +
+            '</th>' +
+            '<th style="width:60px" class="c">序号</th>' +
+            '<th style="width:110px" class="c">姓名</th>' +
+            '<th style="width:210px" class="c">所在部门</th>' +
+            '<th style="width:130px" class="c">参加工作时间</th>' +
+            '<th style="width:140px" class="c">联系电话</th>' +
+            '<th class="c">材料情况</th>' +
+            '<th style="width:110px" class="c">状态</th>' +
+            '<th style="width:210px" class="c">操作</th>' +
+          '</tr></thead>' +
+          '<tbody>' + (trs + emptyRows) + '</tbody>' +
+        '</table>' +
+        '<div class="tbl-foot">共 ' + rows.length + ' 条数据' +
+          ' <span class="page-num">1</span> 10 条/页</div>' +
+      '</div></div>';
+  }
+
+  /* ================= 页面：申报表填写 ================= */
+  function pageApply() {
+    var t = targetTeacher();
+    if (!t) return '<div class="panel"><div class="panel-body">未找到教师信息</div></div>';
+    var a = D.findApply(t.id) || D.getOrCreateApply(t.id);
+    /* 姓名、部门始终以该教师为准，避免沿用旧缓存 */
+    a.name = t.name;
+    a.dept = t.dept;
+    /* 草稿 / 已驳回可直接编辑；待审批状态从列表「操作」列点「修改」进入时也可编辑 */
+    var editable = D.canEdit(a) || (!!state.editTeacherId && a.status === 'SUBMITTED');
+    var submitted = !editable && (a.status === 'SUBMITTED' || a.status === 'CERTIFIED');
+
+    function fi(label, key, ph, full) {
+      var v;
+      if (key === 'name') v = t.name;
+      else if (key === 'dept') v = t.dept;
+      else v = a[key];
+      var readonly = (key === 'name' || key === 'dept');
+      return '<div class="fi' + (full ? ' full' : '') + '"><label>' + label + '</label>' +
+        '<input class="ipt" data-af="' + key + '" value="' + esc(v) + '" ' +
+        (readonly ? 'readonly' : '') + ' placeholder="' + esc(ph || '') + '"' +
+        (editable ? '' : ' disabled') + '></div>';
+    }
+
+    /* 三项基础条件：直接显示可填写的说明框（无需勾选） */
+    var baseHtml = D.BASE_CONDITIONS.map(function (c) {
+      return '<div class="cond-item' + ((a.baseNotes[c.id] || '').trim() ? ' confirmed' : '') + '">' +
+        '<div class="cond-no">' + c.no + '</div>' +
+        '<div class="cond-main"><div class="cond-name">' + esc(c.name) + '</div>' +
+          '<div class="cond-text">' + esc(c.text) + '</div>' +
+          '<textarea class="ipt" data-bnote="' + c.id + '" ' + (editable ? '' : 'disabled') +
+            ' placeholder="请填写本人符合本条的具体说明">' + esc(a.baseNotes[c.id] || '') + '</textarea>' +
+        '</div></div>';
+    }).join('');
+
+    /* 已勾选的业绩条件：直接显示在「上传证明材料」后面（标签） */
+    var tagsHtml = a.selectedExtra.length
+      ? a.selectedExtra.map(function (id) {
+          var e = D.EXTRA_CONDITIONS.filter(function (x) { return x.id === id; })[0];
+          if (!e) return '';
+          var fc = (a.extraEvidence[id] || []).length;
+          var sz = (a.extraEvidence[id] || []).reduce(function (s, f) { return s + (f.size || 0); }, 0);
+          var tipText = e.text + ((a.extraEvidence[id] || []).length
+            ? '\n已上传：\n' + a.extraEvidence[id].map(function (f) {
+                return '· ' + f.name + (f.size ? '（' + fmtSize(f.size) + '）' : '');
+              }).join('\n') : '');
+          return '<span class="ex-tag" title="' + esc(tipText) + '">' +
+            '<span class="no">' + e.no + '</span>' + esc(e.name) +
+            (fc ? '<span class="at-file">📎' + fc + (sz ? '　' + fmtSize(sz) : '') + '</span>' : '') +
+            (editable ? '<span class="rm" data-extradel="' + esc(id) + '" title="移除此条件">×</span>' : '') +
+          '</span>';
+        }).join('')
+      : '<span class="ex-tags-empty">未选择</span>';
+
+    var fileCount = 0;
+    a.selectedExtra.forEach(function (id) { fileCount += (a.extraEvidence[id] || []).length; });
+
+    var extraBar =
+      '<div class="ex-bar">' +
+        '<span class="ex-bar-label">业绩条件 8 项（至少选择 1 项）：</span>' +
+        /* 点击后在下拉菜单中勾选（仿右上角用户下拉） */
+        '<div class="ex-picker">' +
+          '<button class="btn ' + (a.selectedExtra.length ? 'btn-primary' : '') + '" id="btnPickExtra"' +
+            (editable ? '' : ' disabled') + ' aria-expanded="' + (state.pickOpen ? 'true' : 'false') + '">' +
+            '业绩条件选择 <span class="caret">▾</span></button>' +
+          renderExtraPicker(a, editable) +
+        '</div>' +
+        '<button class="btn" id="btnUploadEvidence"' +
+          (editable && a.selectedExtra.length ? '' : ' disabled') + '>' +
+          '上传证明材料' + (fileCount ? '（' + fileCount + '）' : '') + '</button>' +
+        '<div class="ex-tags"><span class="ex-tags-label">已选：</span>' + tagsHtml + '</div>' +
+      '</div>';
+
+    return '<div class="panel"><div class="panel-head">' +
+        '<span class="panel-title">“双师双能型”教师认定申请表</span>' +
+        '<span class="badge ' + D.statusBadge(a.status) + '">' + D.statusText(a.status) + '</span>' +
+        '<span style="flex:1"></span>' +
+        (a.status === 'RETURNED' ? '<span class="small danger">申报表已被驳回，可修改后重新提交</span>' : '') +
+        (a.status === 'SUBMITTED' && editable
+          ? '<span class="small muted">正在修改待审批的申报表，保存后点“重新提交”</span>' : '') +
+        (submitted ? '<span class="small muted">已提交，如需修改请点列表中「操作」列的「修改」</span>' : '') +
+      '</div>' +
+      '<div class="panel-body">' +
+
+        '<div class="sheet-sec-title">一、基本信息</div>' +
+        '<div class="form-grid">' +
+          fi('姓名', 'name') +
+          fi('出生年月', 'birth', '如 1988-05') +
+          fi('参加工作时间', 'workStart', '如 2015-07') +
+          fi('所在部门', 'dept') +
+          fi('职务', 'position') +
+          fi('承担的主要课程', 'courses') +
+          fi('毕业学校', 'gradSchool') +
+          fi('毕业时间', 'gradTime', '如 2015-06') +
+          fi('所学专业', 'major') +
+          fi('最高学历', 'education') +
+          fi('最高学位', 'degree') +
+          fi('高校系列技术职称', 'techTitleEdu', '如 副教授') +
+          fi('其他系列技术职称', 'techTitleOther', '如 工程师') +
+          fi('近两年教学质量考核等级', 'qualityLevel', '如 合格') +
+
+        /* 职业资格证或技能等级证：按 fdms_certificate 数据字典 */
+        renderCertTable(a, editable) +
+      '</div>' +
+
+        '<div class="sheet-sec-title">二、认定条件</div>' +
+        '<div class="small muted" style="margin-bottom:8px">基础条件 3 项（直接填写本人说明）</div>' +
+        baseHtml +
+        extraBar +
+
+        (editable ?
+          '<div class="action-bar">' +
+            '<button class="btn btn-primary btn-lg" id="btnSubmit">' +
+              ((a.status === 'RETURNED' || a.status === 'SUBMITTED') ? '重新提交' : '提交') + '</button>' +
+            '<span class="small muted">提交前请确认：基础条件已填写说明、至少选择 1 项业绩条件并上传材料</span>' +
+          '</div>' : '') +
+      '</div></div>';
+  }
+
+  /* ============ 资质证书表（按 fdms_certificate 数据字典） ============ */
+  var CERT_CATEGORY = ['职业技能', '职称资格'];
+  var CERT_SUB_TYPE = ['职业资格证书', '职业技能等级证书', '执业资格证书', '专业技术职称', '其他'];
+  var CERT_LEVEL = ['高级', '中级', '初级', '一级', '二级', '三级', '四级', '五级'];
+
+  function renderCertTable(a, editable) {
+    var list = (a.certList && a.certList.length) ? a.certList : [{}];
+    var dis = editable ? '' : ' disabled';
+
+    function sel(field, idx, val, opts, ph) {
+      var h = '<select class="ipt" data-cert="' + field + '" data-idx="' + idx + '"' + dis + '>';
+      h += '<option value="">' + (ph || '请选择') + '</option>';
+      opts.forEach(function (o) {
+        h += '<option value="' + esc(o) + '"' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>';
+      });
+      return h + '</select>';
+    }
+
+    var rows = list.map(function (c, i) {
+      c = c || {};
+      return '<tr>' +
+        '<td class="c">' + (i + 1) + '</td>' +
+        /* cert_category 证书类别 */
+        '<td>' + sel('category', i, c.category, CERT_CATEGORY, '请选择') + '</td>' +
+        /* cert_sub_type 细分类型 */
+        '<td>' + sel('subType', i, c.subType, CERT_SUB_TYPE, '请选择') + '</td>' +
+        /* cert_name 证书/资格名称 */
+        '<td><input class="ipt" data-cert="name" data-idx="' + i + '" value="' + esc(c.name) + '" ' +
+          'placeholder="如 通信工程高级工"' + dis + '></td>' +
+        /* cert_level 等级/职级 */
+        '<td>' + sel('level', i, c.level, CERT_LEVEL, '请选择') + '</td>' +
+        /* cert_no 证书编号 */
+        '<td><input class="ipt" data-cert="no" data-idx="' + i + '" value="' + esc(c.no) + '" ' +
+          'placeholder="如 证书编号"' + dis + '></td>' +
+        /* issuer 发证/批准单位 */
+        '<td><input class="ipt" data-cert="issuer" data-idx="' + i + '" value="' + esc(c.issuer) + '" ' +
+          'placeholder="如 人社厅"' + dis + '></td>' +
+        /* issue_date 获得/批准日期 */
+        '<td><input class="ipt" type="date" data-cert="issueDate" data-idx="' + i + '" ' +
+          'value="' + esc(c.issueDate) + '"' + dis + '></td>' +
+        /* valid_until 有效期至 */
+        '<td><input class="ipt" type="date" data-cert="validUntil" data-idx="' + i + '" ' +
+          'value="' + esc(c.validUntil) + '"' + dis + '></td>' +
+        '<td class="c">' +
+          (editable && list.length > 1
+            ? '<span class="rm" data-certdel="' + i + '" title="删除此行">×</span>' : '') +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    return '<div class="fi full"><label>职业资格证或技能等级证</label>' +
+      '<div class="cert-box">' +
+        '<div class="cert-table-wrap">' +
+        '<table class="cert-table"><thead><tr>' +
+          '<th style="width:44px">序号</th>' +
+          '<th style="width:110px">证书类别<span class="req">*</span></th>' +
+          '<th style="width:140px">细分类型<span class="req">*</span></th>' +
+          '<th style="width:160px">证书/资格名称<span class="req">*</span></th>' +
+          '<th style="width:100px">等级/职级</th>' +
+          '<th style="width:140px">证书编号</th>' +
+          '<th style="width:150px">发证/批准单位</th>' +
+          '<th style="width:140px">获得/批准日期<span class="req">*</span></th>' +
+          '<th style="width:140px">有效期至</th>' +
+          '<th style="width:40px"></th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table>' +
+        '</div>' +
+        '<div class="cert-tip small muted">带 <span class="req">*</span> 为必填；有效期留空表示长期有效。</div>' +
+        (editable ? '<div style="margin-top:8px">' +
+          '<button class="btn btn-sm" id="btnAddCert">＋ 新增一行</button></div>' : '') +
+      '</div></div>';
+  }
+
+  /* 业绩条件下拉选择面板（点击「业绩条件选择」后展开，勾选即时生效） */
+  function renderExtraPicker(a, editable) {
+    if (!state.pickOpen) return '';
+    var items = D.EXTRA_CONDITIONS.map(function (e) {
+      var picked = a.selectedExtra.indexOf(e.id) !== -1;
+      var files = (a.extraEvidence[e.id] || []);
+      return '<label class="ex-opt' + (picked ? ' pick' : '') + '" data-opt="' + esc(e.id) + '">' +
+        '<input type="checkbox" data-pick="' + e.id + '"' + (picked ? ' checked' : '') +
+          (editable ? '' : ' disabled') + '>' +
+        '<span class="opt-no">' + e.no + '</span>' +
+        '<span class="opt-text">' + esc(e.text) + '</span>' +
+        (files.length ? '<span class="opt-files">📎' + files.length + '</span>' : '') +
+      '</label>';
+    }).join('');
+
+    return '<div class="ex-picker-panel" id="pickPanel">' +
+      '<div class="ex-picker-head">可多选，勾选后即时生效' +
+        '<span style="flex:1"></span>已选 <b>' + a.selectedExtra.length + '</b> / 8 项</div>' +
+      '<div class="ex-picker-list">' + items + '</div>' +
+    '</div>';
+  }
+
+  /* ================= 渲染 ================= */
+  function render() {
+    var root = el('app');
+    var isApply = state.tab === 'apply';
+    root.innerHTML =
+      '<div class="layout">' +
+        '<aside class="sider">' +
+          '<div class="sider-logo"><span class="mark">泉</span>' +
+            '<span class="logo-text">JeecgBoot Pro</span></div>' +
+          '<nav class="sider-menu">' +
+            '<div class="menu-item static active" title="仅展示，不可点击">' +
+              '<span class="ico">◈</span><span class="mtxt">双师双能</span></div>' +
+          '</nav>' +
+        '</aside>' +
+        '<div class="main">' +
+          renderTopbar() +
+          '<div class="tabsbar">' +
+            '<div class="tab' + (isApply ? '' : ' active') + '" data-tab="home">首页</div>' +
+            (isApply ? '<div class="tab active" data-tab="apply">申报表填写</div>' : '') +
+          '</div>' +
+          '<div class="content" id="content">' + (isApply ? pageApply() : pageHome()) + '</div>' +
+        '</div>' +
+      '</div>' +
+      renderViewModal() +
+      renderFileModal() +
+      renderRejectDrawer() +
+      (state.toast ? '<div class="toast ' + state.toast.type + '">' + esc(state.toast.msg) + '</div>' : '');
+    bind();
+  }
+
+  /* ================= 滚动位置保持 =================
+   * 本页所有交互都是「整页重渲染」。重渲染会把 .content 的滚动位置打回 0，
+   * 浏览器还可能因为内容替换触发滚动锚定，于是界面会"弹到最上方"。
+   * 这里统一记录 / 还原滚动位置，保证点按钮、勾选条件时画面不跳。 */
+
+  /* 记录使用的滚动位置 */
+  var scrollMem = { top: 0 };
+
+  function contentEl() { return document.getElementById('content'); }
+
+  function installScrollTracker() {
+    if (installScrollTracker._done) return;
+    installScrollTracker._done = true;
+    /* 捕获阶段监听滚动：重渲染时滚动被重置为 0，也会经过这里，
+       但 onDocClick 在点击开头已同步记录过位置，不会被 0 覆盖 */
+    document.addEventListener('scroll', function () {
+      var c = contentEl();
+      if (c) scrollMem.top = c.scrollTop;
+    }, true);
+    /* 用户主动滚动（滚轮）时更新记录 */
+    document.addEventListener('wheel', function () {
+      var c = contentEl();
+      if (!c) return;
+      requestAnimationFrame(function () { if (c.isConnected) scrollMem.top = c.scrollTop; });
+    }, true);
+  }
+
+  /** 重渲染并保持滚动位置 */
+  function renderKeepScroll() {
+    var c = contentEl();
+    var top = (c && c.scrollTop > 0) ? c.scrollTop : scrollMem.top;
+    render();
+    restoreScroll(top);
+  }
+
+  /** 还原滚动位置：本帧写一次，下一帧再兜底一次（覆盖浏览器滚动锚定） */
+  function restoreScroll(top) {
+    var seq = (restoreScroll._seq = (restoreScroll._seq || 0) + 1);
+    function apply() {
+      var c = contentEl();
+      if (c && Math.abs(c.scrollTop - top) > 1) c.scrollTop = top;
+      scrollMem.top = top;
+    }
+    apply();
+    requestAnimationFrame(function () {
+      if (seq !== restoreScroll._seq) return;   /* 已有更新的还原请求 */
+      apply();
+      requestAnimationFrame(function () { if (seq === restoreScroll._seq) apply(); });
+    });
+  }
+
+  /** 页面切换（home ↔ apply）：切换后从顶部开始是预期行为 */
+  function renderPage() {
+    scrollMem.top = 0;
+    render();
+  }
+
+  /** 申报表填写页内的重渲染：保留滚动位置 */
+  function renderApply() {
+    if (state.tab === 'apply') renderKeepScroll();
+    else render();
+  }
+  function bind() {
+    /* 事件委托：所有点击统一在 document 上处理，不依赖元素级绑定 */
+    if (!bind._installed) {
+      document.addEventListener('click', onDocClick, true);
+      bind._installed = true;
+    }
+  }
+
+  /* 全局点击处理 */
+  function onDocClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    /* 点击发生时同步记录当前位置（后面无论是否重渲染都已先存好） */
+    var curC = document.getElementById('content');
+    if (curC) scrollMem.top = curC.scrollTop;
+
+    handleDocClick(ev);
+  }
+
+  function handleDocClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    /* 申请按钮 */
+    var bApply = t.closest('#btnApplyTab');
+    if (bApply) { ev.preventDefault(); doApplyClick(); return; }
+
+    /* 页签切换 */
+    var bTab = t.closest('[data-tab]');
+    if (bTab) {
+      ev.preventDefault();
+      var k = bTab.getAttribute('data-tab');
+      if (k !== state.tab) {
+        state.tab = k;
+        state.selectedExtra = null;
+        if (k === 'home') state.editTeacherId = null;
+        renderPage();
+      }
+      return;
+    }
+
+    /* 查看申请表 */
+    var bView = t.closest('[data-view]');
+    if (bView) {
+      ev.preventDefault();
+      state.viewTeacherId = bView.getAttribute('data-view');
+      closeFileView();
+      render();
+      return;
+    }
+
+    /* 查看证明材料：点查看弹窗里的文件胶囊 */
+    var bFile = t.closest('[data-file]');
+    if (bFile) {
+      ev.preventDefault(); ev.stopPropagation();
+      var fv = bFile.getAttribute('data-file').split('|');
+      var condId = fv[0], fidx = Number(fv[1]);
+      var ap = state.viewTeacherId ? D.findApply(state.viewTeacherId) : null;
+      var file = ap && ap.extraEvidence && ap.extraEvidence[condId] ? ap.extraEvidence[condId][fidx] : null;
+      if (!file) { toast('未找到该证明材料', 'error'); return; }
+      openFileView(condId, file);
+      return;
+    }
+    /* 关闭附件查看 */
+    if (t.closest('#fileClose') || t.closest('#fileCloseBtn') || t.id === 'fileMask') {
+      ev.preventDefault(); ev.stopPropagation();
+      closeFileView();
+      render();          /* closeFileView 只清状态，必须重渲染才会真正移除弹窗 */
+      return;
+    }
+    /* 下载原件 */
+    if (t.closest('#fileDownload')) {
+      ev.preventDefault(); ev.stopPropagation();
+      var fv2 = state.fileView;
+      if (!fv2 || !fv2.url || !fv2.file) return;
+      var dlA = document.createElement('a');
+      dlA.href = fv2.url;
+      dlA.download = fv2.file.name || '证明材料';
+      dlA.style.display = 'none';
+      document.body.appendChild(dlA);
+      dlA.click();
+      document.body.removeChild(dlA);
+      toast('已开始下载：' + (fv2.file.name || ''), 'success');
+      return;
+    }
+
+    /* 操作列：审批 / 驳回 / 修改（针对单个教师，与工具栏按钮作用一致） */
+    var bRow = t.closest('[data-rowact]');
+    if (bRow) {
+      ev.preventDefault(); ev.stopPropagation();
+      var act = bRow.getAttribute('data-rowact');
+      var tidRow = bRow.getAttribute('data-tid');
+      if (act === 'approve') doApprove([tidRow]);
+      else if (act === 'return') doReturn([tidRow]);
+      else if (act === 'edit') doEditRow(tidRow);
+      return;
+    }
+
+    /* ---------- 右侧驳回抽屉 ---------- */
+    if (t.closest('#drClose') || t.closest('#drCancel') || t.id === 'drMask') {
+      ev.preventDefault(); ev.stopPropagation(); closeRejectDrawer(); return;
+    }
+    if (t.closest('#drConfirm')) {
+      ev.preventDefault(); ev.stopPropagation(); confirmReject(); return;
+    }
+    var bQuick = t.closest('[data-quick]');
+    if (bQuick) {
+      ev.preventDefault(); ev.stopPropagation();
+      var ta0 = el('drReason');
+      var q = bQuick.getAttribute('data-quick');
+      if (ta0) {
+        /* 已有手写内容时追加到后面，避免覆盖 */
+        var cur = ta0.value.trim();
+        if (!cur) ta0.value = q;
+        else if (cur.indexOf(q) === -1) ta0.value = cur + '；' + q;
+        ta0.focus();
+        var c0 = el('drCount');
+        if (c0) c0.textContent = String(ta0.value.length);
+        if (state.rejectDrawer) state.rejectDrawer.reason = ta0.value;
+      }
+      return;
+    }
+    /* 抽屉已打开时，点击抽屉内部不触发其它操作 */
+    if (state.rejectDrawer && t.closest('#rejectDrawer')) {
+      return;
+    }
+    /* 抽屉已打开时，点击抽屉外的任何位置不做其它操作（只能用取消/关闭） */
+    if (state.rejectDrawer && !t.closest('#rejectDrawer')) {
+      return;
+    }
+
+    /* 关闭查看弹窗（右上角 ✕） */
+    if (t.closest('#vmClose')) {
+      ev.preventDefault(); state.viewTeacherId = null; closeFileView(); render(); return;
+    }
+
+    /* 点击遮罩空白处关闭弹窗 */
+    if (t.id === 'viewMask') {
+      state.viewTeacherId = null; closeFileView(); render(); return;
+    }
+
+    /* 点击「业绩条件选择」下拉面板以外的区域 → 收起下拉 */
+    if (state.pickOpen && !t.closest('#pickPanel') && !t.closest('#btnPickExtra')) {
+      state.pickOpen = false;
+      /* 收起面板不需要重渲染整页（避免丢失输入焦点），只隐藏面板 */
+      var pp = el('pickPanel');
+      if (pp) pp.remove();
+      var pb = el('btnPickExtra');
+      if (pb) pb.setAttribute('aria-expanded', 'false');
+    }
+
+    /* 已选条件标签上的 ×：移除该条件 */
+    var bTagDel = t.closest('[data-extradel]');
+    if (bTagDel) {
+      ev.preventDefault(); ev.stopPropagation();
+      var ad = myApply();
+      if (!ad || !D.canEdit(ad) && !state.editTeacherId) return;
+      var did = bTagDel.getAttribute('data-extradel');
+      var di = ad.selectedExtra.indexOf(did);
+      if (di !== -1) ad.selectedExtra.splice(di, 1);
+      /* 移除条件时，删掉它已上传的原件（其他条件若还引用则保留） */
+      var orphans = (ad.extraEvidence[did] || []);
+      delete ad.extraEvidence[did];
+      var stillUsed = {};
+      Object.keys(ad.extraEvidence).forEach(function (k) {
+        (ad.extraEvidence[k] || []).forEach(function (x) { if (x.fileId) stillUsed[x.fileId] = 1; });
+      });
+      orphans.forEach(function (x) { if (x.fileId && !stillUsed[x.fileId]) delFileBlob(x.fileId); });
+      D.saveApply(ad);
+      renderApply();
+      return;
+    }
+
+    /* 行勾选 */
+    var bChk = t.closest('[data-chk]');
+    if (bChk && bChk.tagName === 'INPUT') {
+      var id = bChk.getAttribute('data-chk');
+      var i = state.checked.indexOf(id);
+      if (bChk.checked && i === -1) state.checked.push(id);
+      if (!bChk.checked && i !== -1) state.checked.splice(i, 1);
+      render();
+      return;
+    }
+
+    /* 全选 */
+    if (t.closest('#chkAll')) {
+      ev.preventDefault();
+      var rows = D.listRows();
+      var allOn = rows.length > 0 && rows.every(function (r) {
+        return state.checked.indexOf(r.teacher.id) !== -1;
+      });
+      state.checked = allOn ? [] : rows.map(function (r) { return r.teacher.id; });
+      render();
+      return;
+    }
+
+    /* 审批 */
+    if (t.closest('#btnApprove')) {
+      ev.preventDefault();
+      if (!state.checked.length) { toast('请先勾选要审批的教师', 'error'); return; }
+      doApprove(state.checked);
+      return;
+    }
+
+    /* 驳回 */
+    if (t.closest('#btnReturn')) {
+      ev.preventDefault();
+      if (!state.checked.length) { toast('请先勾选要驳回的教师', 'error'); return; }
+      doReturn(state.checked);
+      return;
+    }
+
+    /* 导出 */
+    if (t.closest('#btnExport')) {
+      ev.preventDefault();
+      if (!state.checked.length) { toast('请先勾选要导出的教师', 'error'); return; }
+      var cnt = 0;
+      state.checked.forEach(function (tid) {
+        var ap = D.findApply(tid);
+        if (ap && ap.status !== 'DRAFT') { doExport(ap); cnt++; }
+      });
+      toast(cnt ? '已导出 ' + cnt + ' 份申请表' : '所选教师尚未提交申报表', cnt ? 'success' : 'error');
+      return;
+    }
+
+    /* 查询 / 重置 */
+    if (t.closest('#btnSearch')) {
+      ev.preventDefault();
+      var q = el('qName');
+      state.keyword = q ? q.value.trim() : '';
+      render();
+      return;
+    }
+    if (t.closest('#btnResetSearch')) {
+      ev.preventDefault(); state.keyword = ''; render(); return;
+    }
+
+    /* 用户下拉 */
+    if (t.closest('#userBtn')) {
+      ev.stopPropagation();
+      var um = el('userMenu');
+      if (um) um.classList.toggle('show');
+      return;
+    }
+    var sw = t.closest('[data-switch]');
+    if (sw) {
+      ev.stopPropagation();
+      D.setCurrentUser(sw.getAttribute('data-switch'));
+      var um2 = el('userMenu');
+      if (um2) um2.classList.remove('show');
+      state.tab = 'home';
+      state.checked = [];
+      state.selectedExtra = null;
+      state.viewTeacherId = null;
+      state.editTeacherId = null;
+      state.toast = null;
+      render();
+      return;
+    }
+
+    /* 消息铃铛 */
+    if (t.closest('#bellWrap')) {
+      ev.stopPropagation();
+      if (D.unreadCount()) { D.markMsgsRead(); render(); }
+      return;
+    }
+
+    /* ---------- 申报表内操作 ---------- */
+    /* 业绩条件选择：点击展开/收起下拉面板 */
+    if (t.closest('#btnPickExtra')) {
+      ev.preventDefault();
+      state.pickOpen = !state.pickOpen;
+      renderApply();
+      return;
+    }
+    /* 上传证明材料：弹出本机文件选择框（从电脑中选文件） */
+    if (t.closest('#btnUploadEvidence')) {
+      ev.preventDefault();
+      var a1 = myApply();
+      if (!a1) return;
+      if (!a1.selectedExtra.length) { toast('请先选择业绩条件', 'error'); return; }
+      openFilePicker();
+      return;
+    }
+    /* 新增证书行 */
+    if (t.closest('#btnAddCert')) {
+      ev.preventDefault();
+      var a2 = myApply();
+      if (!a2) return;
+      if (!a2.certList) a2.certList = [];
+      a2.certList.push({});
+      D.saveApply(a2);
+      renderKeepScroll();
+      return;
+    }
+    /* 删除证书行 */
+    var del = t.closest('[data-certdel]');
+    if (del) {
+      ev.preventDefault(); ev.stopPropagation();
+      var a3 = myApply();
+      if (!a3 || !a3.certList) return;
+      var idx = Number(del.getAttribute('data-certdel'));
+      if (a3.certList.length <= 1) return;
+      a3.certList.splice(idx, 1);
+      D.saveApply(a3);
+      renderKeepScroll();
+      return;
+    }
+    /* 提交 */
+    if (t.closest('#btnSubmit')) {
+      ev.preventDefault();
+      var a4 = myApply();
+      if (!a4) return;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-af]'), function (ip) {
+        var kk = ip.getAttribute('data-af');
+        if (kk !== 'name' && kk !== 'dept') a4[kk] = ip.value;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-bnote]'), function (ta) {
+        a4.baseNotes[ta.getAttribute('data-bnote')] = ta.value;
+      });
+      if (!a4.certList) a4.certList = [{ name: '', no: '' }];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cert]'), function (ip) {
+        var ii = Number(ip.getAttribute('data-idx'));
+        var kk2 = ip.getAttribute('data-cert');
+        if (a4.certList[ii]) a4.certList[ii][kk2] = ip.value;
+      });
+      var r = D.submitApply(a4);
+      if (!r.ok) { toast('无法提交：\n· ' + r.errs.join('\n· '), 'error'); return; }
+      state.tab = 'home';
+      state.editTeacherId = null;
+      state.selectedExtra = null;
+      render();
+      toast('申报表已提交成功', 'success');
+      return;
+    }
+  }
+
+  /* 审批：待审批 → 认定通过（工具栏「审批」与操作列「审批」共用） */
+  function doApprove(ids) {
+    var n = D.certify(ids, true);
+    state.checked = [];
+    render();
+    toast(n ? '已审批通过 ' + n + ' 位教师' : '所选教师当前不是“待审批”状态', n ? 'success' : 'error');
+  }
+
+  /* 驳回：待审批 → 已驳回（工具栏「驳回」与操作列「驳回」共用）
+     先只筛选出「待审批」的教师，再从右侧抽屉填写驳回原因，确认后才真正驳回 */
+  function doReturn(ids) {
+    var valid = ids.filter(function (id) {
+      var a = D.findApply(id);
+      return a && a.status === 'SUBMITTED';
+    });
+    if (!valid.length) {
+      toast('所选教师当前不是“待审批”状态', 'error');
+      return;
+    }
+    state.rejectDrawer = { teacherIds: valid, reason: '' };
+    render();
+    var ta = el('drReason');
+    if (ta) ta.focus();
+  }
+
+  /** 关闭驳回抽屉 */
+  function closeRejectDrawer() {
+    state.rejectDrawer = null;
+    render();
+  }
+
+  /** 抽屉「确认驳回」 */
+  function confirmReject() {
+    var d = state.rejectDrawer;
+    if (!d) return;
+    var ta = el('drReason');
+    var reason = ((ta ? ta.value : d.reason) || '').trim();
+    if (!reason) {
+      toast('请填写驳回原因', 'error');
+      if (ta) ta.focus();
+      return;
+    }
+    var n = D.returnBack(d.teacherIds, true, reason);
+    state.rejectDrawer = null;
+    state.checked = [];
+    render();
+    toast(n ? '已驳回 ' + n + ' 位教师的申报表，原因已记录' : '所选教师当前不是“待审批”状态',
+          n ? 'success' : 'error');
+  }
+
+  /* ================= 上传证明材料（本机文件） ================= */
+  var ACCEPT_EXT = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|jpg|jpeg|png|gif|bmp|webp|zip|rar|7z|ofd|caj)$/i;
+  var MAX_SIZE = 20 * 1024 * 1024;
+
+  function fmtSize(n) {
+    if (!n && n !== 0) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(2) + ' MB';
+  }
+
+  /** 弹出系统文件选择框（选择此电脑中的文件） */
+  function openFilePicker() {
+    var inp = el('evidenceFileInput');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.id = 'evidenceFileInput';
+      inp.multiple = true;
+      inp.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.bmp,.webp,.zip,.rar,.7z,.ofd,.caj';
+      inp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0';
+      inp.addEventListener('change', onEvidenceFilesPicked);
+      document.body.appendChild(inp);
+    }
+    inp.value = '';               /* 允许重复选同一个文件 */
+    inp.click();
+  }
+
+  /* ================= 附件内容存储（IndexedDB，本地保存原件） ================= */
+  /* localStorage 只存文件名等元信息；文件本身体积大，存在浏览器本地的 IndexedDB 中，
+     用于「查看」时的预览与下载原件。 */
+  var FILE_DB = 'dt6_files', FILE_STORE = 'files';
+  var fileDbPromise = null;
+
+  function openFileDb() {
+    if (fileDbPromise) return fileDbPromise;
+    fileDbPromise = new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('当前浏览器不支持本地文件存储（IndexedDB）')); return; }
+      var req = indexedDB.open(FILE_DB, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(FILE_STORE)) db.createObjectStore(FILE_STORE, { keyPath: 'id' });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('打开本地文件库失败')); };
+    });
+    return fileDbPromise;
+  }
+
+  /** 存入一个文件，返回记录 id */
+  function putFileBlob(id, blob) {
+    return openFileDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(FILE_STORE, 'readwrite');
+        tx.objectStore(FILE_STORE).put({ id: id, blob: blob });
+        tx.oncomplete = function () { resolve(id); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  /** 取出文件记录（可能不存在，返回 null） */
+  function getFileBlob(id) {
+    return openFileDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(FILE_STORE, 'readonly');
+        var req = tx.objectStore(FILE_STORE).get(id);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function delFileBlob(id) {
+    return openFileDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(FILE_STORE, 'readwrite');
+        tx.objectStore(FILE_STORE).delete(id);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      });
+    }).catch(function () {});
+  }
+
+  /** 根据文件名推断 MIME（部分系统选出的文件 type 为空） */
+  function guessMime(name) {
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    var map = {
+      pdf: 'application/pdf',
+      png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+      gif: 'image/gif', bmp: 'image/bmp', webp: 'image/webp',
+      txt: 'text/plain',
+      doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xls: 'application/vnd.ms-excel',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      ppt: 'application/vnd.ms-powerpoint',
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+  function isImageFile(name) { return /\.(png|jpe?g|gif|bmp|webp)$/i.test(name || ''); }
+  function isPdfFile(name) { return /\.pdf$/i.test(name || ''); }
+  function isTextFile(name) { return /\.txt$/i.test(name || ''); }
+
+  /** 选完文件：把文件内容存进 IndexedDB，元信息写入当前勾选的所有业绩条件 */
+  function onEvidenceFilesPicked(ev) {
+    var inp = ev.target;
+    var files = Array.prototype.slice.call(inp.files || []);
+    if (!files.length) return;   /* 用户点了取消 */
+    var a = myApply();
+    if (!a || !a.selectedExtra.length) return;
+
+    var bad = [], okFiles = [];
+    files.forEach(function (f) {
+      if (f.size > MAX_SIZE) { bad.push(f.name + '（超过 20MB）'); return; }
+      if (!ACCEPT_EXT.test(f.name)) { bad.push(f.name + '（不支持的格式）'); return; }
+      okFiles.push(f);
+    });
+
+    if (okFiles.length) {
+      var targets = a.selectedExtra.slice();
+      var done = 0, failed = 0;
+      /* 先显示"上传中"，避免大文件时界面无反应 */
+      toast('正在保存 ' + okFiles.length + ' 个文件…', 'info');
+      okFiles.forEach(function (f) {
+        var recId = D.uid('F');
+        var blob = f.slice(0, f.size, f.type || guessMime(f.name));
+        putFileBlob(recId, blob).then(function () {
+          targets.forEach(function (id) {
+            a.extraEvidence[id] = a.extraEvidence[id] || [];
+            /* 同名文件视为重新上传：替换旧记录并删除旧文件 */
+            a.extraEvidence[id] = a.extraEvidence[id].filter(function (x) {
+              if (x.name !== f.name) return true;
+              if (x.fileId && x.fileId !== recId) delFileBlob(x.fileId);
+              return false;
+            });
+            a.extraEvidence[id].push({
+              name: f.name, size: f.size, time: D.now(),
+              fileId: recId, mime: f.type || guessMime(f.name)
+            });
+          });
+        }).catch(function () { failed++; })
+          .then(function () {
+            done++;
+            if (done < okFiles.length) return;
+            D.saveApply(a);
+            renderApply();
+            if (failed) toast(failed + ' 个文件保存失败，请重试', 'error');
+            else toast('已上传 ' + okFiles.length + ' 个文件：' + okFiles.map(function (f) { return f.name; }).join('、'),
+                       'success');
+          });
+      });
+    }
+    if (bad.length) toast('以下文件未上传：\n· ' + bad.join('\n· '), 'error');
+  }
+
+  /** 从本地库读取文件内容，供预览 / 下载使用 */
+  function openFileView(condId, file) {
+    closeFileView();   /* 释放上一次的对象 URL */
+    state.fileView = { condId: condId, file: file, url: null, missing: false, loading: !!file.fileId };
+    render();
+
+    if (!file.fileId) {
+      /* 旧数据：只有文件名，没有存内容 */
+      state.fileView = { condId: condId, file: file, url: null, missing: true, loading: false };
+      render();
+      return;
+    }
+    getFileBlob(file.fileId).then(function (rec) {
+      if (!state.fileView || state.fileView.file !== file) return;   /* 用户已关闭/切换 */
+      if (!rec || !rec.blob) {
+        state.fileView = { condId: condId, file: file, url: null, missing: true, loading: false };
+        render();
+        return;
+      }
+      var blob = rec.blob;
+      if (!blob.type) {
+        blob = new Blob([blob], { type: file.mime || guessMime(file.name) });
+      }
+      var url = URL.createObjectURL(blob);
+      state.fileView = { condId: condId, file: file, url: url, missing: false, loading: false };
+      render();
+      /* 文本类文件直接把内容读出来显示 */
+      if (isTextFile(file.name)) {
+        blob.text().then(function (txt) {
+          var box = el('fmText');
+          if (box) box.textContent = txt || '（空文件）';
+        }).catch(function () {
+          var box = el('fmText');
+          if (box) box.textContent = '（无法读取文件内容）';
+        });
+      }
+    });
+  }
+
+  /** 关闭附件查看并释放对象 URL */
+  function closeFileView() {
+    var f = state.fileView;
+    if (f && f.url) { try { URL.revokeObjectURL(f.url); } catch (e) {} }
+    state.fileView = null;
+  }
+
+  /* 修改：直接进入该教师的申报表（待审批 / 已驳回可用） */
+  function doEditRow(tid) {
+    var a = D.findApply(tid);
+    if (!a || (a.status !== 'SUBMITTED' && a.status !== 'RETURNED')) {
+      toast('仅“待审批”或“已驳回”状态的申报表可修改', 'error');
+      return;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.modal-mask'), function (m) { m.remove(); });
+    state.viewTeacherId = null;
+    state.pickOpen = false;
+    state.editTeacherId = tid;
+    state.tab = 'apply';
+    state.checked = [];
+    state.selectedExtra = null;
+    state.toast = null;
+    scrollMem.top = 0;
+    render();
+    try { window.scrollTo(0, 0); } catch (e) {}
+    var cc = document.querySelector('.content');
+    if (cc) cc.scrollTop = 0;
+  }
+
+  /* 点击申请按钮的统一处理 */
+  function doApplyClick() {
+    Array.prototype.forEach.call(document.querySelectorAll(".modal-mask"), function (m) {
+      if (m.id !== "viewMask" || !state.viewTeacherId) m.remove();
+    });
+    state.viewTeacherId = null;
+    state.pickOpen = false;
+
+    var tt0 = D.myTeacher();
+    var apPre = tt0 ? D.findApply(tt0.id) : null;
+
+    /* 已提交过（非草稿）：主界面点「申请」只提示已申请，不进入编辑；
+       修改请点列表中本人一行「操作」列的「修改」按钮 */
+    if (apPre && apPre.status !== "DRAFT") {
+      state.toast = null;
+      render();
+      toast("已申请（需修改请点列表中「操作」列的「修改」按钮）", "info");
+      return;
+    }
+
+    state.editTeacherId = null;
+    state.tab = "apply";
+    state.selectedExtra = null;
+    state.toast = null;
+    scrollMem.top = 0;
+    render();
+    try { window.scrollTo(0, 0); } catch (e) {}
+    var cc = document.querySelector(".content");
+    if (cc) cc.scrollTop = 0;
+  }
+
+  /* 表单输入：委托 change / blur */
+  function installInputDelegation() {
+    if (installInputDelegation._done) return;
+    installInputDelegation._done = true;
+
+    document.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute) return;
+      var a = myApply();
+      if (!a) return;
+      if (t.hasAttribute('data-af')) {
+        var k = t.getAttribute('data-af');
+        if (k !== 'name' && k !== 'dept') { a[k] = t.value; D.saveApply(a); }
+      } else if (t.hasAttribute('data-cert')) {
+        var i = Number(t.getAttribute('data-idx'));
+        var kk = t.getAttribute('data-cert');
+        if (!a.certList) a.certList = [{}];
+        if (!a.certList[i]) a.certList[i] = {};
+        a.certList[i][kk] = t.value;
+        D.saveApply(a);
+      } else if (t.hasAttribute('data-pick')) {
+        var pid = t.getAttribute('data-pick');
+        var j = a.selectedExtra.indexOf(pid);
+        if (t.checked && j === -1) a.selectedExtra.push(pid);
+        if (!t.checked && j !== -1) a.selectedExtra.splice(j, 1);
+        D.saveApply(a);
+        /* 勾选后立即生效：重渲染，让「上传证明材料」后面的已选标签同步显示（保留滚动位置） */
+        renderApply();
+      } else if (t.hasAttribute('data-bconf')) {
+        var bid = t.getAttribute('data-bconf');
+        var m = a.baseConfirmed.indexOf(bid);
+        if (t.checked && m === -1) a.baseConfirmed.push(bid);
+        if (!t.checked && m !== -1) a.baseConfirmed.splice(m, 1);
+        D.saveApply(a);
+        render();
+      }
+    }, true);
+
+    document.addEventListener('blur', function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute) return;
+      var a = myApply();
+      if (!a) return;
+      if (t.hasAttribute('data-bnote')) {
+        a.baseNotes[t.getAttribute('data-bnote')] = t.value;
+        D.saveApply(a);
+      } else if (t.hasAttribute('data-af')) {
+        var k = t.getAttribute('data-af');
+        if (k !== 'name' && k !== 'dept') { a[k] = t.value; D.saveApply(a); }
+      }
+    }, true);
+
+    /* 驳回原因输入：更新字数统计并记住内容（不重渲染，避免打断输入） */
+    document.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (!t || t.id !== 'drReason') return;
+      var c = el('drCount');
+      if (c) c.textContent = String(t.value.length);
+      if (state.rejectDrawer) state.rejectDrawer.reason = t.value;
+    }, true);
+  }
+
+  /* 全局错误保护：任何异常都显示出来，不再静默失败 */
+  window.addEventListener('error', function (e) {
+    try {
+      var box = document.getElementById('errBar');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'errBar';
+        box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff2f0;' +
+          'border-top:2px solid #ff4d4f;color:#cf1322;font:12px/1.6 monospace;padding:8px 12px;' +
+          'max-height:120px;overflow:auto;white-space:pre-wrap';
+        document.body.appendChild(box);
+      }
+      box.textContent = '页面异常：' + (e.message || '') + '\n' + (e.filename || '') + ':' + (e.lineno || '') +
+        '\n（请截图反馈此信息）';
+    } catch (x) {}
+  }, true);
+
+  /* ================= 导出（附件 1 申请表） ================= */
+  function doExport(a) {
+    var v = function (x) { return (x == null || x === '') ? '' : esc(x); };
+
+    /* 证书列表合成 */
+    var certText = (a.certList || []).filter(function (c) {
+      return c && (c.name || c.no || c.category);
+    }).map(function (c) {
+      var s = [];
+      if (c.category) s.push(c.category);
+      if (c.subType) s.push(c.subType);
+      s.push(c.name || '');
+      if (c.level) s.push(c.level);
+      if (c.no) s.push('编号：' + c.no);
+      if (c.issuer) s.push(c.issuer + '颁发');
+      if (c.issueDate) s.push(c.issueDate + '取得');
+      if (c.validUntil) s.push('有效期至' + c.validUntil);
+      return s.join('　');
+    }).join('<br>');
+
+    /* 已选业绩条件 */
+    var extraNos = a.selectedExtra.map(function (id) {
+      var e = D.EXTRA_CONDITIONS.filter(function (x) { return x.id === id; })[0];
+      return e ? e.no : '';
+    }).filter(Boolean);
+    var condLine = '符合认定条件的第 <b>1、2、3</b> 条' +
+      (extraNos.length ? ' 之 <b>（' + extraNos.join('）（') + '）</b>' : '') +
+      '。（证明材料另附）';
+
+    /* 基础条件说明 */
+    var baseNote = D.BASE_CONDITIONS.map(function (c) {
+      var n = (a.baseNotes[c.id] || '').trim();
+      return n ? '<b>' + c.no + '. ' + esc(c.name) + '：</b>' + esc(n) : '';
+    }).filter(Boolean).join('<br>');
+
+    var td = 'style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体"';
+    var th = 'style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体;font-weight:bold;text-align:center;background:#fff"';
+
+    var html =
+      '<table style="border-collapse:collapse;width:100%;table-layout:fixed" border="1" cellspacing="0" cellpadding="0">' +
+        /* 第1行 */
+        '<tr height="26">' +
+          '<td ' + th + ' width="15%">姓名</td><td ' + td + ' width="18%">' + v(a.name) + '</td>' +
+          '<td ' + th + ' width="15%">出生年月</td><td ' + td + ' width="18%">' + v(a.birth) + '</td>' +
+          '<td ' + th + ' width="16%">参加<br>工作时间</td><td ' + td + ' width="18%">' + v(a.workStart) + '</td>' +
+        '</tr>' +
+        /* 第2行 */
+        '<tr height="26">' +
+          '<td ' + th + '>所在部门</td><td ' + td + ' colspan="3">' + v(a.dept) + '</td>' +
+          '<td ' + th + '>职务</td><td ' + td + '>' + v(a.position) + '</td>' +
+        '</tr>' +
+        /* 第3行 */
+        '<tr height="26">' +
+          '<td ' + th + '>毕业学校</td><td ' + td + '>' + v(a.gradSchool) + '</td>' +
+          '<td ' + th + '>毕业时间</td><td ' + td + '>' + v(a.gradTime) + '</td>' +
+          '<td ' + th + '>所学专业</td><td ' + td + '>' + v(a.major) + '</td>' +
+        '</tr>' +
+        /* 第4行 */
+        '<tr height="26">' +
+          '<td ' + th + '>最高学历</td><td ' + td + '>' + v(a.education) + '</td>' +
+          '<td ' + th + '>最高学位</td><td ' + td + '>' + v(a.degree) + '</td>' +
+          '<td ' + th + '>承担的<br>主要课程</td><td ' + td + '>' + v(a.courses) + '</td>' +
+        '</tr>' +
+        /* 第5行 */
+        '<tr height="26">' +
+          '<td ' + th + '>高校系列技术职称</td><td ' + td + ' colspan="2">' + v(a.techTitleEdu) + '</td>' +
+          '<td ' + th + '>其他系列<br>技术职称</td><td ' + td + ' colspan="2">' + v(a.techTitleOther) + '</td>' +
+        '</tr>' +
+        /* 第6行 */
+        '<tr>' +
+          '<td ' + th + '>职业资格证或<br>技能等级证</td>' +
+          '<td ' + td + ' colspan="5" style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体;height:26pt">' +
+            (certText || '') + '</td>' +
+        '</tr>' +
+        /* 第7行 */
+        '<tr height="26">' +
+          '<td ' + th + '>近两年教学质量<br>考核等级</td><td ' + td + ' colspan="5">' + v(a.qualityLevel) + '</td>' +
+        '</tr>' +
+        /* 第8行 */
+        '<tr>' +
+          '<td ' + th + '>申报条件及<br>依据材料</td>' +
+          '<td ' + td + ' colspan="5" style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体;height:30pt">' +
+            condLine + (baseNote ? '<br>' + baseNote : '') + '</td>' +
+        '</tr>' +
+        /* 第9行 */
+        '<tr>' +
+          '<td ' + th + '>申报人意见</td>' +
+          '<td ' + td + ' colspan="5" style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体;height:52pt;vertical-align:top">' +
+            '本人郑重承诺：此表由本人按照泉州信息工程学院“双师双能型”教师资格认定的资格条件如实填写，并已认真审核，保证准确无误。如发现弄虚作假现象，愿意接受学校按有关规定进行的处理。<br><br>' +
+            '<div style="text-align:right">本人签字：' + v(a.name) + '　　　　' + v((a.submitTime || '').slice(0, 10)) + '</div>' +
+          '</td>' +
+        '</tr>' +
+        /* 第10行 */
+        '<tr>' +
+          '<td ' + th + '>教学单位<br>推荐意见</td>' +
+          '<td ' + td + ' colspan="5" style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体;height:38pt;vertical-align:bottom">' +
+            '教学单位负责人（签字）：　　　　　　　盖章　　　　　　　　年　　月　　日</td>' +
+        '</tr>' +
+        /* 第11行 */
+        '<tr>' +
+          '<td ' + th + '>教师教学发<br>展中心意见</td>' +
+          '<td ' + td + ' colspan="5" style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体;height:38pt;vertical-align:bottom">' +
+            '主任（签字）：　　　　　　　　　　　　盖章　　　　　　　　年　　月　　日</td>' +
+        '</tr>' +
+        /* 第12行 */
+        '<tr>' +
+          '<td ' + th + '>学校审批<br>意见</td>' +
+          '<td ' + td + ' colspan="5" style="border:1px solid #000;padding:5pt 6pt;font-size:9.5pt;font-family:宋体;height:38pt;vertical-align:bottom">' +
+            '校长（签字）：　　　　　　　　　　　　盖章　　　　　　　　年　　月　　日</td>' +
+        '</tr>' +
+      '</table>' +
+      '<p style="font-size:9pt;font-family:宋体;color:#333;margin-top:6pt">注：本表一式三份，教学单位、教务处、教师教学发展中心各一份。</p>';
+
+    var doc =
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+        'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+        'xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8">' +
+      '<title>“双师双能型”教师认定申请表_' + esc(a.name) + '</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument>' +
+        '<w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/>' +
+      '</w:WordDocument></xml><![endif]-->' +
+      '<style>' +
+      '@page { size: A4 portrait; margin: 1.4cm 1.4cm 1.2cm 1.4cm; }' +
+      'body { font-family: 宋体; font-size: 9.5pt; margin: 0; }' +
+      '.t1 { text-align: center; font-size: 14pt; font-weight: bold; font-family: 黑体; letter-spacing: 1.5pt; margin: 0 0 2pt 0; }' +
+      '.t2 { text-align: center; font-size: 13.5pt; font-weight: bold; font-family: 黑体; letter-spacing: 1.5pt; margin: 0 0 6pt 0; }' +
+      'table { border-collapse: collapse; width: 100%; }' +
+      'td, th { padding: 3pt 5pt !important; font-size: 9.5pt !important; line-height: 1.35; }' +
+      'p { margin: 3pt 0 0 0; font-size: 8.5pt; }' +
+      'tr { page-break-inside: avoid; }' +
+      '</style></head>' +
+      '<body>' +
+        '<div class="t1">泉州信息工程学院</div>' +
+        '<div class="t2">“双师双能型”教师认定申请表</div>' +
+        html +
+      '</body></html>';
+
+    var blob = new Blob(['\ufeff' + doc], { type: 'application/msword;charset=utf-8' });
+    var fname = '“双师双能型”教师认定申请表_' + a.name + '_' + D.now().slice(0, 10) + '.doc';
+    var url = URL.createObjectURL(blob);
+    var el2 = document.createElement('a');
+    el2.href = url;
+    el2.download = fname;
+    el2.style.display = 'none';
+    document.body.appendChild(el2);
+    el2.click();
+    document.body.removeChild(el2);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function boot() {
+    installInputDelegation();
+    installScrollTracker();
+    render();
+
+    /* 从其它窗口（如 WPS/Word）切回时，确保页面可交互 */
+    window.addEventListener('focus', function () {
+      var m = document.querySelector('.modal-mask');
+      /* 若遮罩意外残留且没有对应的状态，清掉它，避免挡住按钮 */
+      if (m && !state.viewTeacherId && !state.pickOpen) m.remove();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        var m = document.querySelector('.modal-mask');
+        if (m && !state.viewTeacherId && !state.pickOpen) m.remove();
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>

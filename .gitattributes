@@ -1,0 +1,21 @@
+# 统一换行符，避免 Windows / macOS / Linux 协作时的 CRLF 差异
+* text=auto eol=lf
+
+# Windows 批处理必须使用 CRLF
+*.bat text eol=crlf
+
+# 二进制文件不做换行符转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.zip binary
+*.pdf binary
+*.doc binary
+*.docx binary
+*.xls binary
+*.xlsx binary
+*.ppt binary
+*.pptx binary

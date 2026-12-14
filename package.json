@@ -1,0 +1,14 @@
+{
+  "name": "shuangshi-shuangneng-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "“双师双能型”教师认定系统 · 网页原型（终端启动、零依赖）",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js --no-open"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
